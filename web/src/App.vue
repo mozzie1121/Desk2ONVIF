@@ -99,7 +99,7 @@ const pageMeta = computed(() => {
       eyebrow: '监控 · 通道详情',
     }
   }
-  return PAGE_META[name] ?? { title: 'Desk2ONVIF', eyebrow: '本机控制台' }
+  return PAGE_META[name] ?? { title: 'Media Relay', eyebrow: '本机控制台' }
 })
 
 /** 收抽屉。 */
@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
         <RouterLink to="/" class="brand-button" aria-label="回到实时预览" @click="onMenuClick">
           <BrandMark :size="34" />
           <span class="brand-copy">
-            <strong>Desk2ONVIF</strong>
+            <strong>Media Relay</strong>
             <small>PROFILE S CONSOLE</small>
           </span>
         </RouterLink>

@@ -46,7 +46,7 @@
 
   ## 这个脚本不碰什么
 
-  只吃源码树里编出来的 `build\bin\desk2onvif.exe` 与 `web\dist`，配置写在
+  只吃源码树里编出来的 `build\bin\mediarelay.exe` 与 `web\dist`，配置写在
   `%TEMP%` 下一个一次性目录里。不装、不卸、不碰 `%APPDATA%\Desk2ONVIF` 里
   用户那份配置（与 `verify_portable.ps1` 同一条纪律）。
 #>
@@ -65,7 +65,7 @@ $root = Split-Path -Parent $PSScriptRoot
 # "Check 不是内部或外部命令"，看着像脚本写坏了，其实只是找错了文件）。
 . (Join-Path $root 'scripts\_verify_common.ps1')
 
-$exe  = Join-Path $root 'build\bin\desk2onvif.exe'
+$exe  = Join-Path $root 'build\bin\mediarelay.exe'
 $dist = Join-Path $root 'web\dist'
 $work = Join-Path $env:TEMP ('d2o-ident-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $work -Force | Out-Null
@@ -196,7 +196,7 @@ function Start-IdentityRun {
 
 function Stop-IdentityRun {
     if ($script:app) {
-        # 收的是**整棵**进程树：cmd.exe → desk2onvif.exe。只 Kill 那个 cmd，
+        # 收的是**整棵**进程树：cmd.exe → mediarelay.exe。只 Kill 那个 cmd，
         # exe 会留下来占着端口，下一段就起不来了。
         try { & taskkill.exe /F /T /PID $script:app.Process.Id 2>&1 | Out-Null } catch { }
         try { Remove-Item -LiteralPath $script:app.CmdFile -Force -ErrorAction SilentlyContinue } catch { }

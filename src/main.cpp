@@ -1,6 +1,6 @@
 /**
  * @file src/main.cpp
- * @brief Desk2ONVIF 入口。
+ * @brief Media Relay 入口。
  *
  * 入口接下十来种形态（`--help` 有完整清单：控制台 / 服务 / 录制 / 推流 / Web /
  * ONVIF / 防火墙 / 音频设备……）。其中最老的三条是：
@@ -347,7 +347,7 @@ void check_uvcpp() {
   }
 
   // 模块开关：这几个宏来自 configure 期生成的 uvcpp_config.h，写的是
-  // "这份库里到底有什么"。SOAP/WSDL 是 Desk2ONVIF 的硬依赖，而且它在所有
+  // "这份库里到底有什么"。SOAP/WSDL 是 Media Relay 的硬依赖，而且它在所有
   // 预编译包里都是关的 —— 这一项就是为了防止哪天误链回预编译包。
 #if defined(UVCPP_WSDL_ENABLE) && UVCPP_WSDL_ENABLE
   ok("SOAP/WSDL 模块", "已编入");
@@ -431,7 +431,7 @@ void check_digest() {
   // 走一遍完整的收发：服务端发挑战 -> 客户端算应答 -> 服务端校验。
   // 这验的是挑战生成、nonce 完整性校验、Authorization 解析这条**管道**，
   // 而上面两个向量只验算法本身。两者缺一不可。
-  d2o::DigestAuth auth("Desk2ONVIF", "admin", "s3cret");
+  d2o::DigestAuth auth("MediaRelay", "admin", "s3cret");
   std::string const challenge = auth.challenge(false);
   d2o::DigestResponse const ch = d2o::parse_authorization(challenge);
 
@@ -467,7 +467,7 @@ void check_digest() {
   }
 
   // 过期 nonce 必须带着 stale=true 走，否则客户端会再弹一次登录框。
-  d2o::DigestAuth short_lived("Desk2ONVIF", "admin", "s3cret");
+  d2o::DigestAuth short_lived("MediaRelay", "admin", "s3cret");
   short_lived.set_nonce_ttl(0);  // 立刻过期
   std::string const c2 = short_lived.challenge(false);
   d2o::DigestResponse const ch2 = d2o::parse_authorization(c2);
@@ -502,7 +502,7 @@ void check_build() {
 int cmd_selfcheck() {
   // 版本号放第一行：自检报告贴进 issue 时，它得和 exe 属性、包名是同一个数。
   // 这个数来自 `project(... VERSION)`（见 common/version.h），不是手抄的。
-  std::printf("Desk2ONVIF %s 自检 —— 目的只有一个：证明依赖真的链上、真的能加载。\n",
+  std::printf("Media Relay %s 自检 —— 目的只有一个：证明依赖真的链上、真的能加载。\n",
               d2o::kVersion);
 
   check_build();
@@ -531,10 +531,10 @@ int cmd_selfcheck() {
 /// 这件事在这些情况下**恰恰最需要能成功**（用户拿着一个起不来的安装包，第一句
 /// 想确认的就是"我装的是哪个版本"）。一个会失败的版本查询不是版本查询。
 ///
-/// 输出格式固定成 `Desk2ONVIF <版本>`：`scripts\package.ps1` 与两个验收脚本要
+/// 输出格式固定成 `Media Relay <版本>`：`scripts\package.ps1` 与两个验收脚本要
 /// 拿它和 exe 的 VersionInfo、包名三方对账，所以这行**不能带别的东西**。
 int cmd_version() {
-  std::printf("Desk2ONVIF %s\n", d2o::kVersion);
+  std::printf("Media Relay %s\n", d2o::kVersion);
   return 0;
 }
 
@@ -657,15 +657,15 @@ void print_usage() {
   // 不转义的话，`%A` 会被当成"十六进制浮点"转换符去读一个根本不存在的参数
   // —— 是未定义行为，编译期也会报 -Wformat。写成 %%APPDATA%% 才对。
   std::printf(
-      "Desk2ONVIF —— 把 Windows 桌面模拟成一台 ONVIF Profile S 摄像机\n"
+      "Media Relay —— 把 Windows 桌面模拟成一台 ONVIF Profile S 摄像机\n"
       "\n"
-      "用法：desk2onvif <命令> [选项]\n"
+      "用法：mediarelay <命令> [选项]\n"
       "\n"
       "命令：\n"
       "  （不带参数）           按控制台形态跑起来 —— 双击 exe 用的就是这个入口\n"
       "  --console              同上，显式写出来（给快捷方式、自启项用）\n"
       "  --selfcheck            比对三套依赖的版本与能力，验完即退\n"
-      "  -v, --version          只打一行 `Desk2ONVIF <版本号>` 然后退出。**不加载\n"
+      "  -v, --version          只打一行 `Media Relay <版本号>` 然后退出。**不加载\n"
       "                         任何依赖** —— 自检会失败的时候（缺 DLL、端口被占），\n"
       "                         这一条仍然要能回答\"装的是哪个版本\"\n"
       "  --list-displays        列出显示输出，并逐个探测能不能录\n"
@@ -680,7 +680,7 @@ void print_usage() {
       "     用完就退出。不给这三条里的任何一条，就是 --console 那种长驻形态。\n"
       "     长驻形态下，**配置文件不存在时** Web 与 RTSP 按出厂设置打开；存过一次\n"
       "     配置之后就听配置的（这样网页上的开关才是真的能关掉）。\n"
-      "     长驻形态会把日志同时写一份到**配置文件旁边**的 desk2onvif.log。\n"
+      "     长驻形态会把日志同时写一份到**配置文件旁边**的 mediarelay.log。\n"
       "\n"
       "Windows 服务：\n"
       "  --service install      装成开机自启的服务，并立刻启动（需要管理员，\n"
@@ -700,7 +700,7 @@ void print_usage() {
       "  --handoff <毫秒>       启动时等这么久去抢单实例锁（控制台形态自重启用）\n"
       "     服务只负责在**交互用户的会话**里拉起 worker 并看门狗它 —— 服务自己在\n"
       "     Session 0，而 DXGI 桌面复制在那里抓不到用户桌面，所以采集必须由 worker 做。\n"
-      "     服务自己的日志在 %%ProgramData%%\\Desk2ONVIF\\service.log。\n"
+      "     服务自己的日志在 %%ProgramData%%\\MediaRelay\\service.log。\n"
       "\n"
       "采集与编码：\n"
       "  --display <N>          要录哪个输出，N 是 --list-displays 里的序号（默认 0）\n"
@@ -803,10 +803,10 @@ void print_usage() {
       "     Set*、以及登录成功与失败；**不记查看类**（开页面、看快照）。\n"
       "     一条一行，落在**配置文件旁边**的 logs\\audit-YYYY-MM-DD.log，按天分文件。\n"
       "     口令、Authorization 头、nonce、token **永不写入** —— 改口令只记「改过」。\n"
-      "     恢复出厂会清空它（连同 desk2onvif.log）。\n"
+      "     恢复出厂会清空它（连同 mediarelay.log）。\n"
       "\n"
       "配置文件：\n"
-      "  --config <文件>        配置文件路径（默认 %%APPDATA%%\\Desk2ONVIF\\config.json）\n"
+      "  --config <文件>        配置文件路径（默认 %%APPDATA%%\\MediaRelay\\config.json）\n"
       "                         文件里的值作为默认值，**命令行参数一律覆盖它**\n"
       "  --save-config          把这次实际生效的配置写进配置文件，然后照常运行\n"
       "\n"
@@ -1054,7 +1054,7 @@ int cmd_firewall(ParsedArgs const& args) {
     if (!ok) return 1;
     std::printf("\n%d/%zu 条已就位。\n", present, rules.size());
     if (present < static_cast<int>(rules.size())) {
-      std::printf("缺的那些加上：desk2onvif --firewall add%s\n",
+      std::printf("缺的那些加上：mediarelay --firewall add%s\n",
                   rtsp ? " --rtsp" : " --http");
       if (!d2o::is_elevated()) {
         std::printf("（当前不是管理员，改不了防火墙。%s）\n",
@@ -1067,7 +1067,7 @@ int cmd_firewall(ParsedArgs const& args) {
   // add / remove 都要管理员。
   if (!d2o::is_elevated()) {
     std::fprintf(stderr, "%s\n", d2o::elevation_hint().c_str());
-    std::fprintf(stderr, "\n或者先看看现在是什么状态：desk2onvif --firewall status\n");
+    std::fprintf(stderr, "\n或者先看看现在是什么状态：mediarelay --firewall status\n");
     return 1;
   }
 
@@ -1130,7 +1130,7 @@ class InstanceLock {
   bool try_acquire(int wait_ms) {
     // bInitialOwner 传 TRUE：对象**不存在**时我们当场持有它，不用再等一次；
     // 已存在时这个参数被忽略，我们也不持有 —— 那时才需要下面的等待。
-    handle_ = ::CreateMutexW(nullptr, TRUE, L"Local\\Desk2ONVIF.worker");
+    handle_ = ::CreateMutexW(nullptr, TRUE, L"Local\\MediaRelay.worker");
     if (handle_ == nullptr) {
       // 建不出内核对象是系统级问题（句柄耗尽），不是"已经有实例"。
       // 说一声但**继续跑** —— 拒绝启动的后果（用户什么都用不了）比失去
@@ -1163,7 +1163,7 @@ class InstanceLock {
 /// 盯住父进程：它一消失就请求停止。
 ///
 /// **用父进程句柄而不是命名事件**（陷阱 69）：`Local\` 命名空间按会话隔离 ——
-/// 服务在 Session 0、worker 在 Session 1，`Local\Desk2ONVIF.stop` 在两边根本
+/// 服务在 Session 0、worker 在 Session 1，`Local\Media Relay.stop` 在两边根本
 /// 不是一个对象（服务那侧置了信号，worker 这侧永远等不到）；而 `Global\` 要
 /// 自己写安全描述符才让非管理员用户打得开。`OpenProcess(SYNCHRONIZE, ppid)`
 /// 一行都不用碰 ACL，而且**顺带覆盖了"服务自己崩了"这条路** —— 服务一死句柄
@@ -1411,7 +1411,7 @@ int restart_process(RunForm form, std::wstring const& raw_cmdline) {
   //     写进同一个文件更好。
   //
   // 代价要说清（管道这一路）：新进程**没有** stdout/stderr，它的日志只进日志
-  // 文件 —— console 形态有 `desk2onvif.log`，**裸形态本来就没有日志文件**。
+  // 文件 —— console 形态有 `mediarelay.log`，**裸形态本来就没有日志文件**。
   // 这是"让调用方能退出"必须付的价。
   bool const detach_stdio = std_stdio_is_pipe();
   if (detach_stdio) {
@@ -2394,7 +2394,7 @@ int cmd_run(ParsedArgs const& args, RunForm form, std::wstring const& raw_cmdlin
                    "配置里 Web 与 RTSP 两个开关都是关的，长驻形态没有事情可做。\n"
                    "  想只开网页：把配置文件里的 web.enabled 改成 true，"
                    "或者删掉配置文件（按出厂设置起，两个都开）\n"
-                   "  想只录一段：desk2onvif --record out.mp4\n");
+                   "  想只录一段：mediarelay --record out.mp4\n");
       return 2;
     }
     std::printf("要么给 --record <文件>，要么给 --rtsp，要么给 --http"
@@ -3019,7 +3019,7 @@ int cmd_run(ParsedArgs const& args, RunForm form, std::wstring const& raw_cmdlin
   // 捕获它，而它们的地址存在 `WebServer::Impl::opt` 里，由 Web 循环线程在
   // `session.run()` 正跑着的时候调用 —— 块内声明的对象活不到那一刻。
   //
-  // 落在 `<配置目录>\logs\`，与 `desk2onvif.log` 同一个父目录：用户问「日志
+  // 落在 `<配置目录>\logs\`，与 `mediarelay.log` 同一个父目录：用户问「日志
   // 存哪了」，答案要是一个他自己打得开的路径，而不是程序内部才知道的地方。
   //
   // 命令行那两项**折进 `cfg`**（与 `--no-onvif` 折进 `cfg.onvif.enabled` 是
@@ -3506,7 +3506,7 @@ int cmd_run(ParsedArgs const& args, RunForm form, std::wstring const& raw_cmdlin
                "onvif.password 设一个。",
                wo.onvif.user.c_str());
     }
-    wo.onvif.realm = "Desk2ONVIF";
+    wo.onvif.realm = "MediaRelay";
     // `GetStreamUri` 报出去的地址要不要带凭据。两个开关都从**生效值**来：
     // 地址里嵌了口令而 RTSP 又不要求鉴权，会让客户端和排障的人以为这里有一
     // 道根本不存在的门。
@@ -4939,7 +4939,7 @@ int cmd_run(ParsedArgs const& args, RunForm form, std::wstring const& raw_cmdlin
       server_rtsp.auth_enabled = seg.rtsp.auth_enabled;
       server_rtsp.user = snap.onvif.user;
       server_rtsp.password = snap.onvif.password;
-      server_rtsp.realm = "Desk2ONVIF";
+      server_rtsp.realm = "MediaRelay";
 
       // 音频这一路**必须在这里**交给服务器，理由和它从前挂在会话上时一样，
       // 只是方向反了：`ServerMediaSession`（音频 subsession 要挂上去的那个）
@@ -5094,7 +5094,7 @@ int cmd_run(ParsedArgs const& args, RunForm form, std::wstring const& raw_cmdlin
         wo2.onvif_enabled = true;
         wo2.onvif.user = cfg.onvif.user;
         wo2.onvif.password = cfg.onvif.password;
-        wo2.onvif.realm = "Desk2ONVIF";
+        wo2.onvif.realm = "MediaRelay";
         // 和通道 1 同一条规则：地址里嵌不嵌凭据由 `onvif.embed_stream_credentials`
         // 决定，而 RTSP 不鉴权时不嵌。
         wo2.onvif.rtsp_auth_enabled = seg.rtsp.auth_enabled;
@@ -5444,7 +5444,7 @@ void print_running_hint(std::string const& config_path, bool open_browser) {
   // 就是它启动时用的值（命令行覆盖除外）；真不一样的话用户打开页面会发现。
   bool const web_on = ok && (cfg.web.enabled || !existed);
   if (!web_on) {
-    std::printf("Desk2ONVIF 已经在运行了（这次没有开网页服务，所以没有地址可给）。\n"
+    std::printf("Media Relay 已经在运行了（这次没有开网页服务，所以没有地址可给）。\n"
                 "要停掉它：任务栏里找它的窗口按 Ctrl+C，或者用网页/服务那一侧的操作。\n");
     return;
   }
@@ -5452,7 +5452,7 @@ void print_running_hint(std::string const& config_path, bool open_browser) {
   if (host.empty() || host == "0.0.0.0" || host == "::") host = "127.0.0.1";
   std::string const url =
       "http://" + host + ":" + std::to_string(ok ? cfg.web.port : 8080) + "/";
-  std::printf("Desk2ONVIF 已经在运行了，网页地址是 %s\n", url.c_str());
+  std::printf("Media Relay 已经在运行了，网页地址是 %s\n", url.c_str());
   if (open_browser) {
     // `ShellExecuteA` 而不是 W：这里给的是一个纯 ASCII 的 URL（host:port），
     // 没有要跨编码的路径。
@@ -5513,8 +5513,8 @@ int cmd_console(ParsedArgs args, std::wstring const& raw_cmdline) {
     std::filesystem::path const dir = p.parent_path();
     if (!dir.empty()) std::filesystem::create_directories(dir, ec);
     std::string const log_path =
-        (dir.empty() ? std::filesystem::path("desk2onvif.log")
-                     : dir / "desk2onvif.log")
+        (dir.empty() ? std::filesystem::path("mediarelay.log")
+                     : dir / "mediarelay.log")
             .string();
     d2o::Log::set_file(log_path);
   }
@@ -5673,7 +5673,7 @@ int main(int argc, char** argv) {
   }
   // 和 --help 并列放在最前面：`--version` 是一次**查询**，不该被别的参数盖过。
   // （原先它和 --selfcheck 走同一个分支、还排在 --record/--http 后面，于是
-  //  `desk2onvif --version --http` 会真的把服务跑起来 —— 而用户只是想知道版本。）
+  //  `mediarelay --version --http` 会真的把服务跑起来 —— 而用户只是想知道版本。）
   if (parsed.has("--version") || parsed.has("-v")) {
     return cmd_version();
   }

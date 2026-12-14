@@ -203,8 +203,8 @@ struct OnvifConfig {
   /// 真要空口令（比如本机自用），显式在配置里写 `"password": ""` —— 那是
   /// 明确的选择，不是默认值，main.cpp 会为此打一条警告。
   std::string password = "admin";
-  std::string manufacturer = "Desk2ONVIF";
-  std::string model = "Desk2ONVIF Virtual Camera";
+  std::string manufacturer = "Media Relay";
+  std::string model = "Media Relay";
   std::string firmware_version = "1.0.0";
   std::string hardware_id = "1.0";
   /// 空 = 启动时按机器名派生一个稳定的值。ONVIF 的 UUID 必须是
@@ -220,7 +220,7 @@ struct OnvifConfig {
   /// 而 NVR 那边看到的是一夜之间多出一排"新"摄像机、原来那些全部离线。
   /// 存下来就没有这个窗口。
   std::string device_uuid;
-  std::string device_name = "Desk2ONVIF";
+  std::string device_name = "Media Relay";
   /// GetDeviceInformation 的 Location 字段，NVR 界面上会显示。
   std::string location = "Desktop";
 
@@ -481,7 +481,7 @@ struct AppConfig {
   ChannelsConfig channels;
 };
 
-/// `%APPDATA%\Desk2ONVIF\config.json`；%APPDATA% 取不到时退到 exe 同级。
+/// `%APPDATA%\MediaRelay\config.json`；%APPDATA% 取不到时退到 exe 同级。
 std::string default_config_path();
 
 /// `capture.encoder` 认识的后端名：`auto` / `libx264` / `nvenc` / `qsv` / `amf` / `mf`。

@@ -99,7 +99,7 @@ let logFd = null;
 let backend = null;
 
 function startBackend(dirs, extra = []) {
-  const exe = path.join(ROOT, 'build', 'bin', 'desk2onvif.exe');
+  const exe = path.join(ROOT, 'build', 'bin', 'mediarelay.exe');
   if (!fs.existsSync(exe)) throw new Error(`没有 ${exe}，先跑 scripts\\build.ps1`);
   if (logFd !== null) { try { fs.closeSync(logFd); } catch {} }
   logFd = fs.openSync(path.join(outDir, 'logs-backend.log'), 'w');

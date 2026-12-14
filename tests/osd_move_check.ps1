@@ -74,7 +74,7 @@
   powershell -ExecutionPolicy Bypass -File tests\osd_move_check.ps1
 #>
 param(
-  [string]$Exe     = 'build\bin\desk2onvif.exe',
+  [string]$Exe     = 'build\bin\mediarelay.exe',
   [int]   $Seconds = 6,
   [double]$X       = 55,
   [double]$Y       = 60,

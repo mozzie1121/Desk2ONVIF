@@ -7,7 +7,7 @@
 // 地会起一条 2880x1920 的 DXGI 采集 + x264 编码管线 —— 命令行里**没有任何开关**
 // 能关掉它（已核过 `main.cpp` 的 `kFlagNames[]`：只有 `--no-rtsp`/`--no-http`/
 // `--no-onvif` 这类，没有 `--no-record`/`--no-capture`）。这台机器上同时还有用户
-// 自己在跑的 `D:\Desk2ONVIF\desk2onvif.exe`（PID 17008，同一条 2880x1920 管线），
+// 自己在跑的 `D:\Desk2ONVIF\mediarelay.exe`（PID 17008，同一条 2880x1920 管线），
 // 于是 Chrome 在夹具里连着两次以 `0xC0000005` 死在启动那一刻。
 //
 // 而**版面不依赖采集**。这一条判的是 CSS 的层叠与滚动容器的归属，跟有没有画面、

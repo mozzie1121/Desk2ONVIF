@@ -119,7 +119,7 @@ async function waitReady(timeoutMs = 30000) {
 
 // ---------------------------------------------------------------- 后端
 async function startBackend() {
-  const exe = path.join(ROOT, 'build', 'bin', 'desk2onvif.exe');
+  const exe = path.join(ROOT, 'build', 'bin', 'mediarelay.exe');
   if (!fs.existsSync(exe)) throw new Error(`没有 ${exe}，先跑 scripts\\build.ps1`);
   const webRoot = path.join(ROOT, 'web', 'dist');
   // 用临时配置：绝不动用户 %APPDATA% 里那份。**路径必须 ASCII** ——

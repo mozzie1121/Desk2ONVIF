@@ -19,7 +19,7 @@ REM  "virtual". This probe really creates a DuplicateOutput per output.
 REM =====================================================================
 chcp 65001 >nul
 pushd "%~dp0"
-desk2onvif.exe --list-displays
+mediarelay.exe --list-displays
 popd
 echo.
 pause

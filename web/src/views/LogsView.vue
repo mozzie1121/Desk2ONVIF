@@ -387,7 +387,7 @@ async function onCopy(text: string, key: string): Promise<void> {
     </div>
 
     <p class="hint">
-      这一份是<strong>操作日志</strong>，和调试日志 <code>desk2onvif.log</code>
+      这一份是<strong>操作日志</strong>，和调试日志 <code>mediarelay.log</code>
       是两份不同的文件：那个按 4 MB 轮转、里头有排查用的细节；这一份只记改动与
       登录，按天分文件、按上面的天数留存。口令<strong>永远不会</strong>出现在这里
       —— 改口令只会记成「改了配置」，不记值。

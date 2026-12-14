@@ -59,7 +59,7 @@ function check(cond, what, detail = '') {
 
 // ---------------------------------------------------------------- 后端
 function startBackend() {
-  const exe = path.join(ROOT, 'build', 'bin', 'desk2onvif.exe');
+  const exe = path.join(ROOT, 'build', 'bin', 'mediarelay.exe');
   if (!fs.existsSync(exe)) throw new Error(`没有 ${exe}，先跑 scripts\\build.ps1`);
   // 临时配置：绝不动用户 %APPDATA% 里那份。
   const cfg = path.join(outDir, 'config-probe.json');

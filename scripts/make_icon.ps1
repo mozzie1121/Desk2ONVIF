@@ -1,10 +1,10 @@
 ﻿<#
-  生成 resources\desk2onvif.ico（以及作为参考的 icon.png）。
+  生成 resources\mediarelay.ico（以及作为参考的 icon.png）。
 
   图形是**用 GDI+ 画出来的**，不是一张需要人来维护的二进制素材 —— 这样它能进
   版本库、能改、能一眼看出画的是什么。设计上有意只用大色块：
   16x16 的任务栏图标放不下任何细节，细线和小字在那个尺寸下会糊成一团。
-  所以只有三样东西：深色圆角底、白色显示器、右上角一个强调色圆点。
+  图形只用深色圆角底和三个相连的节点，不含显示器、镜头或录制标记。
 
   用法：powershell -ExecutionPolicy Bypass -File scripts\make_icon.ps1
 #>
@@ -15,7 +15,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $res  = Join-Path $root 'resources'
 $null = New-Item -ItemType Directory -Path $res -Force
 $png  = Join-Path $res 'icon.png'
-$ico  = Join-Path $res 'desk2onvif.ico'
+$ico  = Join-Path $res 'mediarelay.ico'
 
 # --- 先画一张 1024 的大图，缩小的活交给 ICO 生成那一步 ----------------------
 $S = 1024
@@ -36,52 +36,31 @@ function New-RoundedPath([single]$x, [single]$y, [single]$w, [single]$h, [single
     return $p
 }
 
-# 底色：从深蓝到近黑的对角渐变，和 Web 控制台的深色主题同一族
+# 底色：中性石墨灰渐变
 $bgRect = New-Object System.Drawing.Rectangle(0, 0, $S, $S)
 $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
         $bgRect,
-        [System.Drawing.Color]::FromArgb(255, 46, 66, 104),
-        [System.Drawing.Color]::FromArgb(255, 16, 22, 33),
+        [System.Drawing.Color]::FromArgb(255, 59, 70, 82),
+        [System.Drawing.Color]::FromArgb(255, 22, 27, 33),
         [System.Drawing.Drawing2D.LinearGradientMode]::ForwardDiagonal)
 $path = New-RoundedPath 0 0 $S $S 190
 $g.FillPath($bg, $path)
 
-# 显示器：屏幕（白，圆角）+ 支架 + 底座
-$white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 255, 255, 255))
-$screenW = 620.0; $screenH = 400.0
-$screenX = (($S - $screenW) / 2); $screenY = 250.0
-$sp = New-RoundedPath $screenX $screenY $screenW $screenH 34
-$g.FillPath($white, $sp)
+# 一条水平中继路径连接三个节点。色块足够粗，缩到 16px 仍能读出拓扑。
+$lineColor = [System.Drawing.Color]::FromArgb(255, 220, 228, 234)
+$linePen = New-Object System.Drawing.Pen($lineColor, 70)
+$linePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
+$linePen.EndCap   = [System.Drawing.Drawing2D.LineCap]::Round
+$g.DrawLine($linePen, 250, 512, 774, 512)
 
-# 屏幕里挖掉一块深色，让它读起来是"屏"而不是一块白板
-$inner = New-RoundedPath ($screenX + 46) ($screenY + 46) ($screenW - 92) ($screenH - 92) 18
-$deep = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 22, 32, 48))
-$g.FillPath($deep, $inner)
-
-# 支架（梯形用多边形画）和底座
-$cx = $S / 2.0
-$stand = New-Object System.Drawing.Drawing2D.GraphicsPath
-$pts = [System.Drawing.PointF[]]@(
-    [System.Drawing.PointF]::new([single]($cx - 70),  [single]650),
-    [System.Drawing.PointF]::new([single]($cx + 70),  [single]650),
-    [System.Drawing.PointF]::new([single]($cx + 108), [single]748),
-    [System.Drawing.PointF]::new([single]($cx - 108), [single]748))
-$stand.AddPolygon($pts)
-$g.FillPath($white, $stand)
-$base = New-RoundedPath ($cx - 200) 748 400 58 28
-$g.FillPath($white, $base)
-
-# 右上角的"在推流"标记：和 Web 控制台的强调色一致，也呼应程序里那个状态灯。
-#
-# 它压在屏幕的右上角上，所以**必须有白圈把它和屏幕隔开**。第一版是蓝圆点
-# 直接叠在白屏幕上，256 下看着还行，16x16 下蓝点和屏幕边缘糊成一坨，
-# 整个图标读起来就是一个缺角的方块。白圈在小尺寸下提供的那一圈对比，
-# 是"这是个独立的徽标"和"屏幕破了个洞"之间的区别。
-$badgeCx = 806.0; $badgeCy = 226.0
-$accent  = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 57, 135, 229))
-$g.FillEllipse($white,  [single]($badgeCx - 122), [single]($badgeCy - 122), 244, 244)  # 白圈
-$g.FillEllipse($accent, [single]($badgeCx - 96),  [single]($badgeCy - 96),  192, 192)  # 蓝底
-$g.FillEllipse($white,  [single]($badgeCx - 34),  [single]($badgeCy - 34),   68,  68)  # 中心白点
+$node = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 238, 243, 247))
+$center = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 126, 174, 171))
+$g.FillEllipse($node,   126, 388, 248, 248)
+$g.FillEllipse($center, 408, 408, 208, 208)
+$g.FillEllipse($node,   650, 388, 248, 248)
+$linePen.Dispose()
+$node.Dispose()
+$center.Dispose()
 
 $g.Dispose()
 $bmp.Save($png, [System.Drawing.Imaging.ImageFormat]::Png)

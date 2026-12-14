@@ -70,7 +70,7 @@
     powershell -ExecutionPolicy Bypass -File tests\audio_e2e.ps1
 
 前置：`build\play_tone.exe` 已按 `tests\play_tone.cpp` 头部的 g++ 命令行编译过
-（本脚本会检查它比 .cpp 新）；`build\bin\desk2onvif.exe` 已构建。
+（本脚本会检查它比 .cpp 新）；`build\bin\mediarelay.exe` 已构建。
 
 端口：RTSP **8561**（`rtsp_audio_check.ps1` 用 8559/8560，本脚本刻意错开 ——
 同一个端口连着起停两次会撞上上一轮 Live555 还没释放的竞态，报出来是"服务器
@@ -99,7 +99,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $out  = Join-Path $root 'out\audio-e2e'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
-$exe     = Join-Path $root 'build\bin\desk2onvif.exe'
+$exe     = Join-Path $root 'build\bin\mediarelay.exe'
 $toneExe = Join-Path $root 'build\play_tone.exe'
 $toneSrc = Join-Path $root 'tests\play_tone.cpp'
 $ffprobe = Join-Path $root 'third_party\ffmpeg\bin\ffprobe.exe'
@@ -107,7 +107,7 @@ $ffmpeg  = Join-Path $root 'third_party\ffmpeg\bin\ffmpeg.exe'
 $cfg     = Join-Path $out 'cfg.json'
 $ready   = Join-Path $out 'tone.ready'
 
-# **DLL 的 PATH 必须在这里给。** desk2onvif.exe 是 MinGW 编的，运行时要
+# **DLL 的 PATH 必须在这里给。** mediarelay.exe 是 MinGW 编的，运行时要
 # build\bin 旁边的 av*.dll 以及 mingw64\bin 下的 libstdc++/libgcc/libwinpthread。
 # 缺了的话进程以 0xC0000135 起来就死，而这里看到的只是"端口 20 秒内没起来"——
 # 离原因很远（陷阱 18 那个静默失败家族）。
@@ -319,7 +319,7 @@ try {
     foreach ($f in @($exe, $ffprobe, $ffmpeg)) {
         if (-not (Test-Path $f)) { throw "缺文件：$f" }
     }
-    Check $true "desk2onvif.exe / ffmpeg / ffprobe 都在"
+    Check $true "mediarelay.exe / ffmpeg / ffprobe 都在"
     if (-not (Test-Path $toneExe)) {
         throw "没有 $toneExe —— 先编译它：`n  g++ -std=c++17 -Wall -Wextra tests/play_tone.cpp -o build/play_tone.exe -lwinmm"
     }

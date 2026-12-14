@@ -12,7 +12,7 @@
  *
  * ## 唯一的来源
  *
- * `CMakeLists.txt` 的 `project(Desk2ONVIF VERSION x.y.z)` →
+ * `CMakeLists.txt` 的 `project(MediaRelay VERSION x.y.z)` →
  * `target_compile_definitions(... D2O_VERSION="x.y.z")`。
  * 同一份 `PROJECT_VERSION` 还喂给 `resources/desk2onvif.rc.in`
  * （exe 的 VersionInfo）和 `scripts\package.ps1`（包名与 `firmware_version`）。

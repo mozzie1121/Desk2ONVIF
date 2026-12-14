@@ -56,7 +56,7 @@ function check(cond, what, detail = '') {
 
 // ---------------------------------------------------------------- 后端
 function startBackend() {
-  const exe = path.join(ROOT, 'build', 'bin', 'desk2onvif.exe');
+  const exe = path.join(ROOT, 'build', 'bin', 'mediarelay.exe');
   if (!fs.existsSync(exe)) throw new Error(`没有 ${exe}，先跑 scripts\\build.ps1`);
   // 临时配置：绝不动用户 %APPDATA% 里那份。
   const cfg = path.join(outDir, 'login-config.json');
@@ -157,7 +157,7 @@ try {
   check(await passBox.getAttribute('autocomplete') === 'current-password',
         '口令框 autocomplete=current-password');
   const title = await page.locator('h1').first().innerText().catch(() => '');
-  check(title.includes('Desk2ONVIF'), `页面标题渲染：${JSON.stringify(title)}`);
+  check(title.includes('Media Relay'), `页面标题渲染：${JSON.stringify(title)}`);
   await page.screenshot({ path: path.join(outDir, 'login_page.png'), fullPage: true });
   console.log(`[probe] 截图 ${path.join(outDir, 'login_page.png')}`);
 

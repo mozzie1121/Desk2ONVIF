@@ -686,7 +686,7 @@ bool RtspServer::start(RtspOptions const& opt, std::string& err) {
     // 这里没有任何理由冒这个险。
     st.sms = ServerMediaSession::createNew(
         *env_, st.opt.path.c_str(), nullptr,
-        i == 0 ? "Desk2ONVIF desktop live" : "Desk2ONVIF desktop live (sub)");
+        i == 0 ? "Media Relay live" : "Media Relay live (sub)");
     if (!st.sms) {
       err = fmt("创建第 %zu 路（/%s）的 ServerMediaSession 失败", i,
                 st.opt.path.c_str());

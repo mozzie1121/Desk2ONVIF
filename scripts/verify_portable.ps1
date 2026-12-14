@@ -40,7 +40,7 @@ $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot '_verify_common.ps1')
 
 if (-not $Zip) {
-    $cand = @(Get-ChildItem -LiteralPath (Join-Path $root 'release') -Filter 'Desk2ONVIF-*-win64.zip' -ErrorAction SilentlyContinue |
+    $cand = @(Get-ChildItem -LiteralPath (Join-Path $root 'release') -Filter 'MediaRelay-*-win64.zip' -ErrorAction SilentlyContinue |
               Sort-Object LastWriteTime -Descending)
     if ($cand.Count -eq 0) { throw 'release\ 下没有绿色版 zip。先跑 scripts\package.ps1 -Zip。' }
     $Zip = $cand[0].FullName
@@ -48,8 +48,8 @@ if (-not $Zip) {
 if (-not $ExtractDir) {
     $ExtractDir = Join-Path $env:TEMP ('d2o-portable-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 }
-$apDir = Join-Path $env:APPDATA 'Desk2ONVIF'
-# 运行前后各拍一张 %APPDATA%\Desk2ONVIF 的快照（Get-TreeSnapshot 在
+$apDir = Join-Path $env:APPDATA 'MediaRelay'
+# 运行前后各拍一张 %APPDATA%\MediaRelay 的快照（Get-TreeSnapshot 在
 # _verify_common.ps1 里，安装凭据那一路也用同一份判据）。
 
 Write-Host ''
@@ -60,15 +60,15 @@ Write-Host ("  端口      RTSP " + $RtspPort + " / Web " + $HttpPort)
 
 # --- [0] 前置 ---------------------------------------------------------
 Section "[0] 前置检查"
-Check (@(Get-Process -Name 'desk2onvif' -ErrorAction SilentlyContinue).Count -eq 0) '没有正在运行的 desk2onvif'
+Check (@(Get-Process -Name 'mediarelay' -ErrorAction SilentlyContinue).Count -eq 0) '没有正在运行的 mediarelay'
 foreach ($pt in @($RtspPort, $HttpPort)) { Check (-not (Test-PortBusy $pt)) "端口 $pt 空闲" }
 Check (-not (Test-Path -LiteralPath $ExtractDir)) "解压目录不存在（$ExtractDir）" `
       '必须解进一个**全新的空目录**：解到别处会把无关文件混进来，验出来的是那一堆东西的状态。'
 $apBefore = Get-TreeSnapshot $apDir
 if ($apBefore -eq '<不存在>') {
-    Write-Host "  （%APPDATA%\Desk2ONVIF 事先不存在 —— 跑完必须仍然不存在）" -ForegroundColor DarkGray
+    Write-Host "  （%APPDATA%\MediaRelay 事先不存在 —— 跑完必须仍然不存在）" -ForegroundColor DarkGray
 } else {
-    Write-Host "  （%APPDATA%\Desk2ONVIF 事先存在，$(($apBefore -split "`n").Count) 项 —— 跑完必须一字未变）" -ForegroundColor DarkGray
+    Write-Host "  （%APPDATA%\MediaRelay 事先存在，$(($apBefore -split "`n").Count) 项 —— 跑完必须一字未变）" -ForegroundColor DarkGray
 }
 
 # --- [1] 解压 ---------------------------------------------------------
@@ -88,10 +88,10 @@ Write-Host ("  共 $($files.Count) 个文件，$mb MB")
 
 # --- [2] 布局 ---------------------------------------------------------
 Section "[2] 布局"
-foreach ($f in @('desk2onvif.exe', 'start.bat', 'start.ps1', 'start-local.bat',
+foreach ($f in @('mediarelay.exe', 'start.bat', 'start.ps1', 'start-local.bat',
                  'list-displays.bat', 'selfcheck.bat', 'firewall-allow.bat',
                  'firewall-print.bat', 'LICENSE', 'THIRD-PARTY.md',
-                 'README.md', 'desk2onvif.ico')) {
+                 'README.md', 'mediarelay.ico')) {
     Check (Test-Path -LiteralPath (Join-Path $stage $f)) "有 $f"
 }
 $dlls = @(Get-ChildItem -LiteralPath $stage -Filter '*.dll' -File)
@@ -99,8 +99,9 @@ Check ($dlls.Count -ge 15) "DLL 有 $($dlls.Count) 个（期望 ≥15）"
 Check (Test-Path -LiteralPath (Join-Path $stage 'web\dist\index.html')) '有 web\dist\index.html'
 # 绿色版**不应该**带安装器的产物 —— 带了说明是从装好的目录里拷的，那里面
 # 的路数（写注册表、卸载项）和"解压即用"是冲突的。
-Check (-not (Test-Path -LiteralPath (Join-Path $stage 'unins000.exe'))) `
-      '没有 unins000.exe（那是安装版的产物，不该混进绿色版）'
+Check (@(Get-ChildItem -LiteralPath $stage -Recurse -File | Where-Object {
+    $_.Name -match '^(unins\d*\.exe|.*Setup.*\.exe|.*\.lnk|.*\.url)$'
+}).Count -eq 0) '没有安装器、卸载器或快捷方式文件'
 # 也不该预置 config.json：绿色版的配置由首次运行生成，
 # 预置一份会让"我改了配置怎么没反应"变成"改的是哪一份"。
 Check (-not (Test-Path -LiteralPath (Join-Path $stage 'config.json'))) `
@@ -131,7 +132,7 @@ foreach ($f in @(Get-ChildItem -LiteralPath $stage -Filter '*.bat')) {
 
 # --- [4] 原地自检 -----------------------------------------------------
 Section "[4] 原地自检（--selfcheck）"
-$exe = Join-Path $stage 'desk2onvif.exe'
+$exe = Join-Path $stage 'mediarelay.exe'
 $sc = Invoke-Capture $exe @('--selfcheck') 60000 $stage
 Check (-not $sc.TimedOut) '--selfcheck 在 60 秒内结束'
 Check ($sc.ExitCode -eq 0) "--selfcheck 退出码 = $($sc.ExitCode)"
@@ -152,15 +153,18 @@ Check ([D2oPeRes]::Size($exe, 1, 14) -gt 0) 'exe 里有图标组（RT_GROUP_ICON
 #
 # zip 名当锚：它是唯一一个不依赖任何构建产物、用户下载到手里的那个名字。
 $nameVer = [regex]::Match((Split-Path $Zip -Leaf),
-                          'Desk2ONVIF-(\d+\.\d+\.\d+)-win64\.zip').Groups[1].Value
+                          'MediaRelay-(\d+\.\d+\.\d+)-win64\.zip').Groups[1].Value
 Check (-not [string]::IsNullOrEmpty($nameVer)) "zip 名里有版本号（$nameVer）"
 $vi = (Get-Item -LiteralPath $exe).VersionInfo
 Check ($vi.FileVersion -ceq $nameVer) `
       "exe 的文件属性版本 = zip 名里的版本（属性 $($vi.FileVersion)，包名 $nameVer）" `
-      '对不上说明 resources\desk2onvif.rc.in 没接上 project(... VERSION)，或者包是用旧 exe 打的。'
+      '对不上说明 resources\mediarelay.rc.in 没接上 project(... VERSION)，或者包是用旧 exe 打的。'
+Check ($vi.ProductName -ceq 'Media Relay') "exe 的 ProductName = Media Relay"
+Check ($vi.FileDescription -ceq 'Media Streaming Service') "exe 的 FileDescription = Media Streaming Service"
+Check ($vi.OriginalFilename -ceq 'mediarelay.exe') "exe 的 OriginalFilename = mediarelay.exe"
 # `--selfcheck` 头部那行正是给这一刻用的：它证明那个常量真的编进了**这个**
 # 二进制，而不只是"exe 的资源段里有"（两者是两条独立的写入路径）。
-Check ($sc.Stdout -match ("Desk2ONVIF " + [regex]::Escape($nameVer) + " 自检")) `
+Check ($sc.Stdout -match ("Media Relay " + [regex]::Escape($nameVer) + " 自检")) `
       "--selfcheck 头部报的版本 = zip 名里的版本" `
       '对不上说明 common\version.h 那条 D2O_VERSION 没接上 target_compile_definitions。'
 
@@ -195,7 +199,7 @@ try {
         # 而用户看到的是"改了配置有时生效有时不生效"。
         $apNow = Get-TreeSnapshot $apDir
         Check ($apNow -ceq $apBefore) `
-              '运行期间没有往 %APPDATA%\Desk2ONVIF 写任何东西' `
+              '运行期间没有往 %APPDATA%\MediaRelay 写任何东西' `
               "运行前：`n$apBefore`n运行后：`n$apNow"
 
         # 静态资源必须是**绝对路径**挂上的：工作目录在别处，相对路径的
@@ -237,7 +241,7 @@ try {
 } finally {
     Stop-Desk2Onvif
     # 收的是**整棵**进程树。Start-Detached 起的是 cmd.exe，下面还挂着
-    # powershell.exe 和 desk2onvif.exe；只 Kill 那个 cmd 的话，它下面两个
+    # powershell.exe 和 mediarelay.exe；只 Kill 那个 cmd 的话，它下面两个
     # 会变成孤儿继续占着端口 —— 而症状是"下一次运行的端口检查莫名其妙失败"。
     try { & taskkill.exe /F /T /PID $app.Process.Id 2>&1 | Out-Null } catch {}
     Remove-Item -LiteralPath $app.CmdFile -Force -ErrorAction SilentlyContinue
@@ -379,7 +383,7 @@ if ($Keep) {
     # 只拍运行中的那一张就会漏掉它。
     $apEnd = Get-TreeSnapshot $apDir
     Check ($apEnd -ceq $apBefore) `
-          '直到停机为止 %APPDATA%\Desk2ONVIF 都和运行前一模一样（没有文件落在目录外）' `
+          '直到停机为止 %APPDATA%\MediaRelay 都和运行前一模一样（没有文件落在目录外）' `
           "运行前：`n$apBefore`n停机后：`n$apEnd"
 }
 

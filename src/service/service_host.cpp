@@ -20,7 +20,9 @@
 
 namespace d2o {
 
-wchar_t const* const kServiceName = L"Desk2ONVIF";
+wchar_t const* const kServiceName = L"MediaRelayService";
+wchar_t const* const kServiceDisplayName = L"Media Relay Service";
+wchar_t const* const kServiceDescription = L"Media Streaming Service";
 
 namespace {
 
@@ -41,7 +43,7 @@ using std::wstring;
 // （卸载会删目录，漫游/备份策略也不认它）。
 //
 // **打开失败必须回退并说出来。** 真实现场遇到过一次：服务是 RUNNING、
-// `%ProgramData%\Desk2ONVIF\service.log` 只有一个 3 字节的 BOM，一行日志都
+// `%ProgramData%\MediaRelay\service.log` 只有一个 3 字节的 BOM，一行日志都
 // 没有 —— 事后完全无法判断它是"没拉起 worker"还是"拉起了但 worker 自己死了"。
 // 所以这里依次尝试 `%ProgramData%` → exe 目录 → `%TEMP%`，并把最终落点写进
 // 日志；三个都打不开时至少从控制台喊一句（`--service run` 手工跑的情形）。
@@ -75,13 +77,13 @@ class ServiceLog {
 
  private:
   ServiceLog() {
-    // 1. `%ProgramData%\Desk2ONVIF\service.log`（正常路径）。
+    // 1. `%ProgramData%\MediaRelay\service.log`（正常路径）。
     wstring primary;
     wchar_t buf[MAX_PATH] = {0};
     DWORD const n = ::GetEnvironmentVariableW(L"ProgramData", buf, MAX_PATH);
     if (n != 0 && n < MAX_PATH) {
       wstring dir(buf);
-      dir += L"\\Desk2ONVIF";
+      dir += L"\\MediaRelay";
       ::CreateDirectoryW(dir.c_str(), nullptr);  // 已存在就失败，无所谓
       primary = dir + L"\\service.log";
       if (open_append(primary)) return;
@@ -106,7 +108,7 @@ class ServiceLog {
       if (!path.empty() && path.back() != L'\\' && path.back() != L'/') {
         path += L'\\';
       }
-      path += L"Desk2ONVIF-service.log";
+      path += L"MediaRelay-service.log";
       if (open_append(path)) {
         note_fallback(primary, path);
         return;
@@ -116,7 +118,7 @@ class ServiceLog {
     // 三处都打不开：没有文件可写，但 `write` 仍会在有控制台时输出。
     // 这句话本身也要走 `write`，所以必须先让 f_ 保持空、且不能持锁调用。
     write("ERROR",
-          "打不开服务日志（已尝试 %ProgramData%\\Desk2ONVIF、exe 目录、%TEMP%）："
+          "打不开服务日志（已尝试 %ProgramData%\\MediaRelay、exe 目录、%TEMP%）："
           "worker 起不来时不会有任何文件痕迹。");
   }
 
@@ -364,7 +366,7 @@ HANDLE spawn_worker(DWORD session, string const& config_path) {
   BOOL const created = ::CreateProcessAsUserW(
       primary, nullptr, cmd.data(), nullptr, nullptr, FALSE,
       // **不要 CREATE_NEW_CONSOLE。** worker 的日志已经写进
-      // `desk2onvif.log`，再给它开一个控制台只会在登录用户的桌面上留下
+      // `mediarelay.log`，再给它开一个控制台只会在登录用户的桌面上留下
       // 一个黑窗口；那个窗口在旧版本里还会因为代码页不是 UTF-8 而满屏乱码，
       // 用户会把它当成“一直守护着的乱码进程”。CREATE_NO_WINDOW 同样能保持
       // 交互桌面（DXGI 要的是 winsta0\default，不是控制台），只是没有窗口。
@@ -575,8 +577,8 @@ int service_run(string const& config_path) {
       // 从命令行直接跑会走到这里。说清楚该用什么，而不是把 1063 甩出去。
       std::fprintf(stderr,
                    "--service run 是给 SCM 用的内部入口，不能在命令行里直接跑。\n"
-                   "  想在前台跑同一个东西：desk2onvif --console\n"
-                   "  想装成服务：        desk2onvif --service install --start\n");
+                   "  想在前台跑同一个东西：mediarelay --console\n"
+                   "  想装成服务：        mediarelay --service install --start\n");
       return kExitUsage;
     }
     std::fprintf(stderr, "StartServiceCtrlDispatcher 失败：%s\n", sys_error(e).c_str());
@@ -612,7 +614,7 @@ int service_print(string const& config_path, bool start_now) {
   std::printf("  1. 打开服务管理器（需要管理员；不在管理员上下文里会用 runas 重跑自己）\n");
   std::printf("  2. 建服务：\n");
   std::printf("       名称    : %s\n", to_utf8(kServiceName, -1).c_str());
-  std::printf("       显示名  : Desk2ONVIF 桌面转 ONVIF 摄像机\n");
+  std::printf("       显示名  : %s\n", to_utf8(kServiceDisplayName, -1).c_str());
   std::printf("       账户    : LocalSystem  ← **显式写死的**，见下\n");
   std::printf("       启动    : 自动\n");
   std::printf("       命令行  : %s\n", to_utf8(bin.c_str(), -1).c_str());
@@ -651,7 +653,7 @@ int service_install(string const& config_path, bool start_now) {
 
   std::wstring const bin = install_bin_path(config_path);
   SC_HANDLE svc = ::CreateServiceW(
-      scm, kServiceName, L"Desk2ONVIF 桌面转 ONVIF 摄像机",
+      scm, kServiceName, kServiceDisplayName,
       SERVICE_ALL_ACCESS, SERVICE_WIN32_OWN_PROCESS, SERVICE_AUTO_START,
       SERVICE_ERROR_NORMAL, bin.c_str(), nullptr, nullptr, nullptr,
       // **显式写 LocalSystem**，不吃默认值（陷阱 70）。
@@ -676,7 +678,7 @@ int service_install(string const& config_path, bool start_now) {
     if (::ChangeServiceConfigW(svc, SERVICE_NO_CHANGE, SERVICE_AUTO_START,
                                SERVICE_NO_CHANGE, bin.c_str(), nullptr, nullptr,
                                nullptr, L"LocalSystem", nullptr,
-                               L"Desk2ONVIF 桌面转 ONVIF 摄像机") == 0) {
+                               kServiceDisplayName) == 0) {
       std::fprintf(stderr, "更新服务配置失败：%s\n", sys_error(::GetLastError()).c_str());
       ::CloseServiceHandle(svc);
       ::CloseServiceHandle(scm);
@@ -696,10 +698,7 @@ int service_install(string const& config_path, bool start_now) {
   ::ChangeServiceConfig2W(svc, SERVICE_CONFIG_FAILURE_ACTIONS, &fa);
 
   SERVICE_DESCRIPTIONW desc{};
-  desc.lpDescription = const_cast<LPWSTR>(
-      L"把本机桌面当作一台 ONVIF Profile S 摄像机发布。"
-      L"服务本身只负责在交互用户的会话里拉起 worker 进程 —— "
-      L"采集与推流跑在那个 worker 里。");
+  desc.lpDescription = const_cast<LPWSTR>(kServiceDescription);
   ::ChangeServiceConfig2W(svc, SERVICE_CONFIG_DESCRIPTION, &desc);
 
   int rc = kExitOk;
@@ -716,7 +715,7 @@ int service_install(string const& config_path, bool start_now) {
       std::printf("服务已启动。\n");
     }
   }
-  std::printf("\n日志在 %%ProgramData%%\\Desk2ONVIF\\service.log。\n");
+  std::printf("\n日志在 %%ProgramData%%\\MediaRelay\\service.log。\n");
   std::printf("  （这个位置打不开时会退到 **exe 同目录** 或 %%TEMP%% 下的 service.log；\n"
               "   回退路径会写进日志本身，不会只剩一个 BOM。）\n");
   std::printf("worker 进程会出现在**交互用户的会话**里（Session 1），不在 Session 0 ——\n"
@@ -778,7 +777,7 @@ int service_uninstall() {
   }
   std::printf("服务已停止并删除。\n");
   std::printf("（worker 是它自己收尾退出的，不是被强杀 —— 所以那一段录像有完整的 trailer。\n"
-              " 它退出最多要几秒：此刻 `tasklist | findstr desk2onvif` 可能还看得到。）\n");
+              " 它退出最多要几秒：此刻 `tasklist | findstr mediarelay` 可能还看得到。）\n");
   ::CloseServiceHandle(svc);
   ::CloseServiceHandle(scm);
   return kExitOk;
@@ -812,8 +811,8 @@ int service_start() {
     DWORD const e = ::GetLastError();
     if (e == ERROR_SERVICE_DOES_NOT_EXIST) {
       std::printf("服务没装过，不能启动。\n");
-      std::printf("  安装服务：desk2onvif --service install --start（会弹一次 UAC）\n"
-                  "  或前台运行：desk2onvif --console\n");
+      std::printf("  安装服务：mediarelay --service install --start（会弹一次 UAC）\n"
+                  "  或前台运行：mediarelay --console\n");
       ::CloseServiceHandle(scm);
       return kExitOk;
     }
@@ -833,11 +832,11 @@ int service_start() {
     }
   } else if (!wait_for_service_state(svc, SERVICE_RUNNING, 15000)) {
     std::fprintf(stderr, "服务启动超时（15 秒内没有变成 RUNNING）。\n"
-                         "看日志：%%ProgramData%%\\Desk2ONVIF\\service.log\n");
+                         "看日志：%%ProgramData%%\\MediaRelay\\service.log\n");
     rc = kExitFailed;
   } else {
     std::printf("服务已启动，worker 会在当前交互会话里拉起。\n");
-    std::printf("  查状态：desk2onvif --service status\n");
+    std::printf("  查状态：mediarelay --service status\n");
   }
 
   ::CloseServiceHandle(svc);
@@ -877,11 +876,11 @@ int service_stop() {
     }
   } else if (!wait_for_service_state(svc, SERVICE_STOPPED, 30000)) {
     std::fprintf(stderr, "服务停止超时（30 秒内没有变成 STOPPED）。\n"
-                         "看日志：%%ProgramData%%\\Desk2ONVIF\\service.log\n");
+                         "看日志：%%ProgramData%%\\MediaRelay\\service.log\n");
     rc = kExitFailed;
   } else {
     std::printf("服务已停止，worker 也会退出，不会再有守护进程重启它。\n");
-    std::printf("  重新启动：desk2onvif --service start\n");
+    std::printf("  重新启动：mediarelay --service start\n");
   }
 
   ::CloseServiceHandle(svc);
@@ -900,8 +899,8 @@ int service_status() {
     DWORD const e = ::GetLastError();
     if (e == ERROR_SERVICE_DOES_NOT_EXIST) {
       std::printf("没装成服务。\n");
-      std::printf("  装：desk2onvif --service install --start（会弹一次 UAC）\n"
-                  "  或从前台跑：desk2onvif --console\n");
+      std::printf("  装：mediarelay --service install --start（会弹一次 UAC）\n"
+                  "  或从前台跑：mediarelay --console\n");
       // **退 0。** 这是一个查询，而"没装"是一个正常答案，不是查询失败 ——
       // 和 `--firewall status` 一个口径（规则缺了它照样退 0，只在查询本身
       // 失败时才退非零）。要按退出码判断在不在，那是 `sc query` 的事。
@@ -938,7 +937,7 @@ int service_status() {
     std::printf("  服务进程 pid : %lu（在 Session 0，**它不采集**）\n",
                 static_cast<unsigned long>(ssp.dwProcessId));
     std::printf("  采集由 worker 做，在交互用户的会话里。看上没上：\n"
-                "    tasklist /FI \"IMAGENAME eq desk2onvif.exe\" /FO CSV\n");
+                "    tasklist /FI \"IMAGENAME eq mediarelay.exe\" /FO CSV\n");
     std::printf("  （**只看进程在不在是不够的** —— 在 Session 0 里它也会在。\n"
                 "   要查 SessionId。）\n");
   }
@@ -957,7 +956,7 @@ int service_status() {
       }
     }
   }
-  std::printf("  日志        : %%ProgramData%%\\Desk2ONVIF\\service.log\n");
+  std::printf("  日志        : %%ProgramData%%\\MediaRelay\\service.log\n");
   std::printf("                （打不开时退到 exe 同目录或 %%TEMP%% 下的 service.log；\n"
               "                 实际落点写在日志里）\n");
 

@@ -18,7 +18,7 @@
  * 换来的最大好处，不是顺带的结果。
  *
  * 为什么 worker 盯**父进程句柄**而不是命名事件：`Local\` 命名空间是**按会话
- * 隔离**的，服务在 Session 0、worker 在 Session 1，`Local\Desk2ONVIF.stop`
+ * 隔离**的，服务在 Session 0、worker 在 Session 1，`Local\MediaRelay.stop`
  * 在两边根本不是一个对象（服务一置信号，worker 那边永远等不到）；而 `Global\`
  * 要自己写安全描述符才让非管理员用户打得开。`OpenProcess(SYNCHRONIZE, ppid)`
  * 加 `WaitForSingleObject` 一行都不用碰 ACL，而且顺带覆盖了"服务自己崩了"

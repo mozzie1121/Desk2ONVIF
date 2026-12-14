@@ -1,6 +1,6 @@
 @echo off
 REM =====================================================================
-REM  Desk2ONVIF launcher -- local-only mode.
+REM  Media Relay launcher -- local-only mode.
 REM
 REM  Same as start.bat, except the web console binds 127.0.0.1 instead of
 REM  0.0.0.0, so nothing on the LAN can reach it.
@@ -17,15 +17,8 @@ REM
 REM  An NVR on another machine will NOT be able to reach this. For NVR use,
 REM  run start.bat instead and mind the firewall.
 REM
-REM  Config location depends on which flavour this copy is:
-REM    * portable zip  -> config.json sits next to the exe; use -Portable
-REM    * installed     -> the installer also ships start-installed.bat and writes
-REM                       %ProgramData%\Desk2ONVIF\config.json; use -Config
-REM  The presence of start-installed.bat is the marker: only the installer
-REM  puts it here (the portable zip deliberately excludes it). Using
-REM  -Portable on an installed copy would read {app}\config.json, which no
-REM  longer exists, so the username/password typed during setup would
-REM  silently fall back to the built-in defaults.
+REM  Media Relay is distributed as a portable zip, so config.json sits next
+REM  to the executable. Service deployments pass an explicit -Config path.
 REM
 REM  This file is deliberately ASCII-only, for the same reason start.bat is:
 REM  cmd.exe under codepage 936 mis-pairs the quotes in non-ASCII comments
@@ -35,10 +28,6 @@ REM  Extra arguments are passed straight through:
 REM      start-local.bat --fps 60
 REM =====================================================================
 chcp 65001 >nul
-if exist "%~dp0start-installed.bat" (
-    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start.ps1" -LocalOnly -Config "%ProgramData%\Desk2ONVIF\config.json" %*
-) else (
-    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start.ps1" -LocalOnly -Portable %*
-)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start.ps1" -LocalOnly -Portable %*
 echo.
 pause

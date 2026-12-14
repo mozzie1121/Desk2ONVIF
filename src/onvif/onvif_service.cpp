@@ -887,8 +887,8 @@ std::vector<std::string> default_device_scopes() {
       "onvif://www.onvif.org/type/video_encoder",
       "onvif://www.onvif.org/type/Network_Video_Transmitter",
       "onvif://www.onvif.org/Profile/Streaming",
-      "onvif://www.onvif.org/name/Desk2ONVIF",
-      "onvif://www.onvif.org/hardware/Desk2ONVIF",
+      "onvif://www.onvif.org/name/MediaRelay",
+      "onvif://www.onvif.org/hardware/MediaRelay",
       "onvif://www.onvif.org/location/desktop",
   };
 }
@@ -2017,7 +2017,7 @@ struct OnvifService::Impl {
     x += "<wsnt:Message><tt:Message UtcTime=\"" + attr(utc_time) +
          "\" PropertyOperation=\"Changed\">";
     x += "<tt:Source><tt:SimpleItem Name=\"Device\" Value=\"" +
-         xml_escape("Desk2ONVIF") + "\"/></tt:Source>";
+         xml_escape("MediaRelay") + "\"/></tt:Source>";
     x += "<tt:Data><tt:SimpleItem Name=\"State\" Value=\"Online\"/>";
     x += "<tt:SimpleItem Name=\"Sequence\" Value=\"" + std::to_string(seq) +
          "\"/></tt:Data>";

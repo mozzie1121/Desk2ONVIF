@@ -61,7 +61,7 @@ New-Item -ItemType Directory -Force -Path $out | Out-Null
 # 起过的采集进程名册，`Start-App` 往里加、`finally` 兜底收尸。见 `Start-App`。
 $script:apps = @()
 
-$exe     = Join-Path $root 'build\bin\desk2onvif.exe'
+$exe     = Join-Path $root 'build\bin\mediarelay.exe'
 $ffprobe = Join-Path $root 'third_party\ffmpeg\bin\ffprobe.exe'
 $ffmpeg  = Join-Path $root 'third_party\ffmpeg\bin\ffmpeg.exe'
 

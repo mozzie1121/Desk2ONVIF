@@ -9,7 +9,7 @@ REM  display", which otherwise all look like "it didn't start".
 REM =====================================================================
 chcp 65001 >nul
 pushd "%~dp0"
-desk2onvif.exe --selfcheck
+mediarelay.exe --selfcheck
 popd
 echo.
 pause

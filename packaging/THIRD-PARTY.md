@@ -35,10 +35,10 @@ GPL 要求分发二进制时能让接收者拿到对应源码，所以每一项�
 
 | 组件 | 版本 | 许可证 | 链接进 |
 |---|---|---|---|
-| Live555 | 2026.09.23 | **LGPL-3.0-or-later** | `desk2onvif.exe` |
+| Live555 | 2026.09.23 | **LGPL-3.0-or-later** | `mediarelay.exe` |
 | x264 | 依赖 FFmpeg 构建内的版本 | **GPL-2.0-or-later** | `avcodec-63.dll` |
 | nghttp2 / ngtcp2 / nghttp3 | — | MIT | `libuvcpp.dll` |
-| nlohmann/json | 3.11.3 | MIT | `desk2onvif.exe`、`libuvcpp.dll` |
+| nlohmann/json | 3.11.3 | MIT | `mediarelay.exe`、`libuvcpp.dll` |
 
 - **Live555** — https://download.live555.com/ 。它是 **LGPL-3.0-or-later 而我们
   静态链接了它**。LGPLv3 与 GPLv3 兼容，可以并入 GPLv3 作品；LGPL 的"允许用户

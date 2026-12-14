@@ -60,12 +60,12 @@ $root = Split-Path -Parent $PSScriptRoot
 $out  = Join-Path $root 'out\lifecycle'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
-$exe     = Join-Path $root 'build\bin\desk2onvif.exe'
+$exe     = Join-Path $root 'build\bin\mediarelay.exe'
 $ffprobe = Join-Path $root 'third_party\ffmpeg\bin\ffprobe.exe'
 
 $cfgPath  = Join-Path $out 'cfg.json'
 $cfgBak   = Join-Path $out 'cfg.json.bak'
-$logPath  = Join-Path $out 'desk2onvif.log'
+$logPath  = Join-Path $out 'mediarelay.log'
 $mp4One   = Join-Path $out 'main.mp4'
 $mp4Two   = Join-Path $out 'idle.mp4'
 $mp4Work  = Join-Path $out 'worker.mp4'
@@ -79,7 +79,7 @@ $auditCfg  = Join-Path $out 'audit-cfg.json'
 $mp4Audit  = Join-Path $out 'audit-1.mp4'
 $mp4Audit2 = Join-Path $out 'audit-2.mp4'
 
-$apdata = Join-Path $env:APPDATA 'Desk2ONVIF'
+$apdata = Join-Path $env:APPDATA 'MediaRelay'
 
 # ONVIF 那一份凭据**故意用默认值**：恢复出厂之后夹具被删了，重启起来的进程
 # 读的是出厂默认（admin/admin），而 [4] 里要拿它去问设备时间。用一套自定义口令
@@ -170,7 +170,7 @@ function Run-Exe([string]$File, [string]$ArgLine, [int]$TimeoutMs = 20000) {
 # 一份服务形态在跑，那不该被这个测试顺手杀掉。
 function Stop-OurExe {
     $killed = @()
-    foreach ($p in @(Get-Process -Name desk2onvif -ErrorAction SilentlyContinue)) {
+    foreach ($p in @(Get-Process -Name mediarelay -ErrorAction SilentlyContinue)) {
         $path = $null
         try { $path = $p.Path } catch { }
         if ($path -eq $exe) {
@@ -332,7 +332,7 @@ function Get-Md5Hex([string]$s) {
         return ([BitConverter]::ToString($md5.ComputeHash($b)) -replace '-', '').ToLowerInvariant()
     } finally { $md5.Dispose() }
 }
-# 挑战头里 `realm="Desk2ONVIF"` 带引号、`qop=auth` 不带 —— 两种都要认。
+# 挑战头里 `realm="MediaRelay"` 带引号、`qop=auth` 不带 —— 两种都要认。
 function Get-DigestField([string]$header, [string]$name) {
     $m = [regex]::Match($header, $name + '=(?:"([^"]*)"|([^,\s]+))')
     if (-not $m.Success) { return $null }
@@ -497,7 +497,7 @@ function Get-Snapshot([string]$Dir) {
 
 # ---------------------------------------------------------------- 异常兜底
 # **这个脚本会拉起真的录制进程，而"脚本自己抛异常"和"测试失败"是两回事。**
-# 前者如果就这么走掉，那个 desk2onvif.exe 会一直录下去、一直占着端口；更麻烦的是
+# 前者如果就这么走掉，那个 mediarelay.exe 会一直录下去、一直占着端口；更麻烦的是
 # 它**还攥着调用方的 stdout 管道不放**（`Process.Start` 是带句柄继承起的），于是连
 # "脚本已经结束"这件事都传不出去，调用方会一直等一个永远不会到的 EOF。
 # 实测过：`Invoke-Api` 那个 bug 让脚本在 [1] 段中途抛异常，工具侧整整等满 600 秒
@@ -538,7 +538,7 @@ $json = @"
 [IO.File]::WriteAllText($cfgPath, $json, $utf8)
 $cfgHash = (Get-FileHash -LiteralPath $cfgPath -Algorithm SHA256).Hash
 
-Write-Host 'Desk2ONVIF 生命周期验收（重启服务 / 恢复出厂）' -ForegroundColor White
+Write-Host 'Media Relay 生命周期验收（重启服务 / 恢复出厂）' -ForegroundColor White
 Note "exe    $exe"
 Note "夹具   $cfgPath"
 Note "端口   web=$WebPort rtsp=$RtspPort reset-rtsp=$ResetRtspPort"
@@ -551,7 +551,7 @@ Check ($h.Out -match '--handoff') '--help 提到了 --handoff（自重启要用�
 Check ($h.Out -match '--console' -and $h.Out -match '--worker') '--help 里有 --console 与 --worker'
 
 $snapBefore = Get-Snapshot $apdata
-Note "%APPDATA%\Desk2ONVIF 快照：$(if ($snapBefore -eq '<目录不存在>') { '不存在' } else { "$(@($snapBefore -split "`n").Count) 个文件" })"
+Note "%APPDATA%\MediaRelay 快照：$(if ($snapBefore -eq '<目录不存在>') { '不存在' } else { "$(@($snapBefore -split "`n").Count) 个文件" })"
 
 # 8080 是 [4] 唯一一个"要靠默认值"的断言。这台机器上它可能正被别的程序占着 ——
 # 那不是产品的错，所以只报告、不判（陷阱 87）。
@@ -1564,7 +1564,7 @@ Check $boundResetRtsp "RTSP $ResetRtspPort **照样在听** —— 命令行参�
 #
 # 与上面「调试日志被清空」那几条是**两份文件、两个集合**（Phase V 的取舍：留存期、
 # 内容纪律、要清的集合三样都不一样），所以必须各留一组断言 —— 只判
-# `desk2onvif.log` 的话，`AuditLog::clear()` 整个没接上也一条都不会红。
+# `mediarelay.log` 的话，`AuditLog::clear()` 整个没接上也一条都不会红。
 #
 # 等一小会儿再读：`| startup |` 那一行是**新进程**写的，而它落在 `cmd_run` 里
 # 相当靠后的位置（上面那几条只是等到端口重新在听而已）。
@@ -1637,7 +1637,7 @@ Section '[5] %APPDATA% 里用户自己那份没被动过'
 # 快照比法（陷阱 60）：`%APPDATA%\Desk2ONVIF` **事先不存在**这条断言在开发机上
 # 恒真、在真装过的机器上恒假，两种都不验东西。比两次快照则两种初始状态都成立。
 $snapAfter = Get-Snapshot $apdata
-Check ($snapAfter -eq $snapBefore) '%APPDATA%\Desk2ONVIF 一字未变（相对路径 + 大小 + mtime 全等）'
+Check ($snapAfter -eq $snapBefore) '%APPDATA%\MediaRelay 一字未变（相对路径 + 大小 + mtime 全等）'
 if ($snapAfter -ne $snapBefore) {
     Note "before: $snapBefore"
     Note "after : $snapAfter"

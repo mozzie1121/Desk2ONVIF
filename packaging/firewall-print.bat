@@ -7,7 +7,7 @@ REM  netsh lines. Run the printed command yourself in an ADMIN prompt if
 REM  you agree with it -- a screen recorder silently opening ports to the
 REM  LAN is not something that should happen without you asking.
 REM
-REM  Desk2ONVIF never modifies the firewall on its own, not even when you
+REM  Media Relay never modifies the firewall on its own, not even when you
 REM  start the RTSP or web server.
 REM
 REM  Symptom that points here: ffplay on THIS machine plays fine, but an
@@ -17,7 +17,7 @@ REM  "works locally, unreachable from elsewhere" is the classic signature.
 REM =====================================================================
 chcp 65001 >nul
 pushd "%~dp0"
-desk2onvif.exe --firewall print --rtsp --http
+mediarelay.exe --firewall print --rtsp --http
 popd
 echo.
 pause

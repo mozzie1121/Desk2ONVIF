@@ -8,6 +8,20 @@
 > 所以不在这里编造条目。需要考古的话，`docs/ENGINEERING.md` 里按「轮次」
 > 记了那几轮各做了什么。
 
+## [Unreleased] — Media Relay 中性化与无安装器发行
+
+- 主程序目标及产物改为 `mediarelay.exe`；PE 的 ProductName、FileDescription、
+  InternalName、OriginalFilename 与 EXE 图标同步改为 Media Relay 中性身份。
+- Windows 服务改为 `MediaRelayService` / `Media Relay Service` /
+  `Media Streaming Service`；配置、日志、互斥体、防火墙规则前缀和 Web 标题改为
+  Media Relay 命名空间。
+- 删除 Inno Setup 工程、语言文件、安装版启动器与卸载等待脚本。打包脚本只生成
+  `MediaRelay-<版本>-win64.zip`，并拒绝发布包含 Setup、unins、LNK 或 URL
+  快捷方式的包。
+- 服务仍由程序自带命令行管理；发行包说明改为便携运行和无界面服务注册流程。
+- GitHub Actions 对分支、PR、手动运行和标签构建便携包、校验 EXE 元数据并执行
+  便携包验收；标签构建只上传便携 zip。
+
 ## [0.3.4] — 2026-12-07
 
 **新增：可选硬件编码（issue #1）**

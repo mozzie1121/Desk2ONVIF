@@ -38,7 +38,7 @@ param(
   [string]$To    = '1200,900',
   [int]   $Steps = 8,
   [string]$Color = '0,102,204',
-  [string]$Exe   = 'build\bin\desk2onvif.exe'
+  [string]$Exe   = 'build\bin\mediarelay.exe'
 )
 
 $ErrorActionPreference = 'Stop'

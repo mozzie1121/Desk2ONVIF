@@ -95,8 +95,8 @@ class Log {
 /// 是"恢复出厂之后旧日志还在"，正好是审计最不该出问题的地方。
 ///
 /// 认三种：
-///   * `desk2onvif.log`        —— 调试日志（`Log::set_file`）
-///   * `desk2onvif.log.old`    —— 它 4 MB 轮转出来的那一份
+///   * `mediarelay.log`        —— 调试日志（`Log::set_file`）
+///   * `mediarelay.log.old`    —— 它 4 MB 轮转出来的那一份
 ///   * `audit-YYYY-MM-DD.log`  —— 审计日志按天一份（`audit_log`）
 ///
 /// **只认名字，不认识路径**：调用方只把文件名喂进来，所以它对

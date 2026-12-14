@@ -648,7 +648,7 @@ async function openLive() {
         <p v-if="isLocal" class="hint">
           改编码器要重开管线。硬件编码只在真有对应显卡和驱动时才成功 ——
           打不开会自动回退 libx264，并在日志里说明。上机前先用
-          <code>desk2onvif --selfcheck</code> 看这台机器有哪些。
+          <code>mediarelay --selfcheck</code> 看这台机器有哪些。
           <strong>通道 2 起暂不支持单独选编码器。</strong>
         </p>
 

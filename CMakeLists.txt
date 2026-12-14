@@ -74,12 +74,11 @@ if(WIN32 AND CMAKE_CXX_COMPILER MATCHES "msys64/mingw64/bin")
   endif()
 endif()
 
-# RC 这一门是为了把图标和版本信息编进 exe 本身（resources\desk2onvif.rc）。
-# 不加的话任务栏和资源管理器显示的是 Windows 默认图标 —— 安装包和快捷方式
-# 各自有图标，唯独跑起来的程序没有，而这三处互不相干。
-project(Desk2ONVIF
+# RC 这一门是为了把图标和版本信息编进 exe 本身（resources\mediarelay.rc）。
+# 不加的话任务栏和资源管理器显示的是 Windows 默认图标。
+project(MediaRelay
   VERSION 0.3.4
-  DESCRIPTION "Windows desktop screen as an ONVIF Profile S IP camera"
+  DESCRIPTION "Media Streaming Service"
   LANGUAGES C CXX RC)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
@@ -217,7 +216,7 @@ target_link_libraries(desk2onvif_core PUBLIC desk2onvif_deps)
 #
 # **PUBLIC，不是 PRIVATE**：`tests/` 链的是 desk2onvif_core，而"版本号在
 # `/api/status` 与 `/ws/stats` 两条路上都在"这类断言要拿它做对账。
-# 另外 `resources/desk2onvif.rc.in` 用的是同一个 `PROJECT_VERSION`，
+# 另外 `resources/mediarelay.rc.in` 用的是同一个 `PROJECT_VERSION`，
 # 所以 exe 属性和程序自己报的数**不可能**各写一份 —— 那正是这一轮要修的病。
 target_compile_definitions(desk2onvif_core PUBLIC D2O_VERSION="${PROJECT_VERSION}")
 # d3d11/dxgi 是采集的；iphlpapi 是 GetAdaptersAddresses（net_identity 枚举网卡）——
@@ -275,21 +274,21 @@ target_link_libraries(desk2onvif_core PUBLIC d3d11 dxgi iphlpapi gdi32
 #
 # 生成到构建目录是有代价的：windres 解析 `.rc` 引用的文件时按 **`.rc` 自己的
 # 目录**找（陷阱 55），所以模板里那个图标路径必须是绝对的 —— 写相对的话它会
-# 去构建目录里找一个不存在的 `.ico`。理由写在 `resources/desk2onvif.rc.in`
+# 去构建目录里找一个不存在的 `.ico`。理由写在 `resources/mediarelay.rc.in`
 # 的文件头里。
 #
 # `@ONLY` 是必须的：模板里有 `@PROJECT_VERSION@` 这种占位符，而 CMake 默认还会
 # 顺手展开 `${...}` —— 万一将来模板里出现一个 `${}`（比如注释里举例），
 # 那是**静默**改掉文件内容。
 configure_file(
-  "${CMAKE_CURRENT_SOURCE_DIR}/resources/desk2onvif.rc.in"
-  "${CMAKE_CURRENT_BINARY_DIR}/desk2onvif.rc"
+  "${CMAKE_CURRENT_SOURCE_DIR}/resources/mediarelay.rc.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/mediarelay.rc"
   @ONLY)
 
-add_executable(desk2onvif
+add_executable(mediarelay
   src/main.cpp
-  "${CMAKE_CURRENT_BINARY_DIR}/desk2onvif.rc")   # 图标 + 版本信息，见模板的说明
-target_link_libraries(desk2onvif PRIVATE desk2onvif_core)
+  "${CMAKE_CURRENT_BINARY_DIR}/mediarelay.rc")   # 图标 + 版本信息，见模板的说明
+target_link_libraries(mediarelay PRIVATE desk2onvif_core)
 
 # ---------------------------------------------------------------------------
 # 运行期 DLL 部署
@@ -309,12 +308,12 @@ list(LENGTH _runtime_dlls _runtime_dll_count)
 file(GENERATE
   OUTPUT "${CMAKE_BINARY_DIR}/deploy_runtime_$<CONFIG>.cmake"
   CONTENT
-"set(DEST \"$<TARGET_FILE_DIR:desk2onvif>\")
+"set(DEST \"$<TARGET_FILE_DIR:mediarelay>\")
 set(FILES \"${_runtime_dlls}\")
 include(\"${CMAKE_CURRENT_SOURCE_DIR}/cmake/DeployRuntimeDeps.cmake\")
 ")
 
-add_custom_command(TARGET desk2onvif POST_BUILD
+add_custom_command(TARGET mediarelay POST_BUILD
   COMMAND ${CMAKE_COMMAND} -P "${CMAKE_BINARY_DIR}/deploy_runtime_$<CONFIG>.cmake"
   COMMENT "部署运行期 DLL（${_runtime_dll_count} 个）"
   VERBATIM)
@@ -324,7 +323,7 @@ add_custom_command(TARGET desk2onvif POST_BUILD
 # 值这个打印：libuvcpp 的 SOAP 模块在预编译包里是关着的，链错了也编得过。
 # ---------------------------------------------------------------------------
 message(STATUS "")
-message(STATUS "Desk2ONVIF ${PROJECT_VERSION} — ${CMAKE_BUILD_TYPE}")
+message(STATUS "Media Relay ${PROJECT_VERSION} — ${CMAKE_BUILD_TYPE}")
 message(STATUS "  编译器      : ${CMAKE_CXX_COMPILER} (${CMAKE_CXX_COMPILER_VERSION})")
 message(STATUS "  FFmpeg      : ${FFMPEG_INCLUDE_DIR}")
 message(STATUS "  OpenSSL     : ${OPENSSL_VERSION} — ${OPENSSL_CRYPTO_LIBRARY}")

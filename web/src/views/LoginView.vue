@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
     <section class="auth-art">
       <div class="auth-art__top">
         <BrandMark :size="40" />
-        <span class="auth-wordmark">Desk2ONVIF</span>
+        <span class="auth-wordmark">Media Relay</span>
         <span class="chip chip--accent">Profile S</span>
       </div>
 

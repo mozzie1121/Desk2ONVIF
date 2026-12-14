@@ -1658,7 +1658,7 @@ def main():
         # `--rtsp --http` 走的是 `cmd_run(..., RunForm::Bare)`，那条路自己的
         # 注释写着"没有单实例锁、没有日志文件"（`main.cpp:2935-2938`）——
         # 也就是 `tests\rtsp_sub_e2e.ps1` 用的那个形态。参数推导看着完全正确
-        # （`--config` 所在目录下的 `desk2onvif.log`），**但它从来没被跑过一次**：
+        # （`--config` 所在目录下的 `mediarelay.log`），**但它从来没被跑过一次**：
         # 第一次真跑就是"文件不存在"。（"我推出来的路径"和"产品真的写在哪儿"
         # 是两件事 —— 陷阱 85 的纪律在这一处的用法是"判据依赖的每一个事实都要
         # 当场量一遍"。）
@@ -2287,7 +2287,7 @@ def main():
 
         `main.cpp:1919-1922`：`audit_dir = (配置文件所在目录 为空 ? "." : 它)
         / "logs"`。所以 `--config out/x/cfg.json` 时日志在 `out/x/logs/`，
-        与 `desk2onvif.log` 的父目录是同一个 —— 用户找得到的那一份。
+        与 `mediarelay.log` 的父目录是同一个 —— 用户找得到的那一份。
         """
         day = _dt.date.today().strftime("%Y-%m-%d")
         return os.path.join(os.path.dirname(os.path.abspath(cfg_path)),

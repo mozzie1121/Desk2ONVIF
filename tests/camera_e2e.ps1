@@ -48,7 +48,7 @@ $out  = Join-Path $root 'out\cam-e2e'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
 $script:apps = @()
-$exe     = Join-Path $root 'build\bin\desk2onvif.exe'
+$exe     = Join-Path $root 'build\bin\mediarelay.exe'
 $ffprobe = Join-Path $root 'third_party\ffmpeg\bin\ffprobe.exe'
 $ffmpeg  = Join-Path $root 'third_party\ffmpeg\bin\ffmpeg.exe'
 

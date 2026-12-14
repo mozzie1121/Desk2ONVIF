@@ -194,7 +194,7 @@ void Log::close_file() {
 }
 
 bool is_our_log_file(std::string const& name) {
-  if (name == "desk2onvif.log" || name == "desk2onvif.log.old") return true;
+  if (name == "mediarelay.log" || name == "mediarelay.log.old") return true;
 
   // audit-YYYY-MM-DD.log。手写逐字符判断，**不用 <regex>**：这个判据在
   // 恢复出厂的清空路径上，而 <regex> 会往二进制里再塞一份几百 KB 的模板

@@ -19,10 +19,10 @@ const form = reactive({
   enabled: true,
   user: 'admin',
   password: '',
-  device_name: 'Desk2ONVIF',
+  device_name: 'Media Relay',
   location: 'Desktop',
-  manufacturer: 'Desk2ONVIF',
-  model: 'Desk2ONVIF Virtual Camera',
+  manufacturer: 'Media Relay',
+  model: 'Media Relay',
   firmware_version: '1.0.0',
 })
 

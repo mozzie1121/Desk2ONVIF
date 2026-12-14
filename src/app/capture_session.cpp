@@ -650,7 +650,7 @@ void apply_config_to_options(AppConfig const& c, SessionOptions& o) {
   o.rtsp.auth_enabled = c.rtsp.auth_enabled;
   o.rtsp.user = c.onvif.user;
   o.rtsp.password = c.onvif.password;
-  o.rtsp.realm = "Desk2ONVIF";
+  o.rtsp.realm = "MediaRelay";
 
   if (!o.rtsp.enabled) {
     // **不碰 sub_* 和 streams**，理由和 sync 那侧的"关着不回写"完全对称：

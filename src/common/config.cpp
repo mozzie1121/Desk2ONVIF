@@ -138,11 +138,11 @@ bool is_known_encoder(std::string const& encoder) {
 std::string default_config_path() {
   char const* appdata = std::getenv("APPDATA");
   if (appdata != nullptr && *appdata != '\0') {
-    return std::string(appdata) + "\\Desk2ONVIF\\config.json";
+    return std::string(appdata) + "\\MediaRelay\\config.json";
   }
   // %APPDATA% 拿不到（服务账户、精简环境）时退到 exe 同级。这一支几乎不会
   // 走到，但真走到时"配置存不下来"比"配置存到当前目录"更难排查。
-  return "desk2onvif.json";
+  return "mediarelay.json";
 }
 
 bool load_config(AppConfig& out, std::string const& path, std::string& err,

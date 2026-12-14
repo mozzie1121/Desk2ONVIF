@@ -56,7 +56,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const outDir = path.join(ROOT, 'out', 'browser');
 fs.mkdirSync(outDir, { recursive: true });
 
-const EXE = path.join(ROOT, 'build', 'bin', 'desk2onvif.exe');
+const EXE = path.join(ROOT, 'build', 'bin', 'mediarelay.exe');
 
 /**
  * 把界面上那一格 `12.3 MB` 读回成字节数 —— 和 `web/src/format.ts` 的

@@ -242,12 +242,12 @@ std::vector<std::string> default_device_scopes();
 struct OnvifServiceOptions {
   /// `urn:uuid:...`。**必须跨重启稳定**，否则 NVR 会重复添加同一台设备。
   std::string uuid;
-  std::string manufacturer = "Desk2ONVIF";
-  std::string model = "Desk2ONVIF Virtual Camera";
+  std::string manufacturer = "Media Relay";
+  std::string model = "Media Relay";
   std::string firmware_version = "1.0.0";
   std::string hardware_id = "1.0";
   std::string serial_number;
-  std::string device_name = "Desk2ONVIF";
+  std::string device_name = "Media Relay";
   std::string location = "Desktop";
 
   /// RTSP 对外的端口。主机**不在这里** —— 它要按每条请求的来源地址反推
@@ -294,7 +294,7 @@ struct OnvifServiceOptions {
   /// Digest 凭据。`GetSystemDateAndTime` 之外的操作都要过这一关。
   std::string user = "admin";
   std::string password;
-  std::string realm = "Desk2ONVIF";
+  std::string realm = "MediaRelay";
 
   /// 快照 URL 用的 HTTP 端口。
   int http_port = 8080;
@@ -489,14 +489,14 @@ struct OnvifServiceOptions {
 struct OnvifIdentity {
   std::string user = "admin";
   std::string password;
-  std::string manufacturer = "Desk2ONVIF";
-  std::string model = "Desk2ONVIF Virtual Camera";
+  std::string manufacturer = "Media Relay";
+  std::string model = "Media Relay";
   std::string firmware_version = "1.0.0";
   std::string hardware_id = "1.0";
   /// 空 = 调用方应当填上派生的稳定值（见 main.cpp 里 `make_serial` 那一段）。
   /// **这里的空不是"没配"**，交给一个明确的地方去派生，而不是在这里猜。
   std::string serial_number;
-  std::string device_name = "Desk2ONVIF";
+  std::string device_name = "Media Relay";
   std::string location = "Desktop";
 };
 

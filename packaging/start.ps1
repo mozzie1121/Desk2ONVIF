@@ -1,6 +1,6 @@
 ﻿#Requires -Version 5.1
 <#
-  启动 Desk2ONVIF：把本机桌面模拟成一台 ONVIF Profile S 摄像机。
+  启动 Media Relay：把本机桌面模拟成一台 ONVIF Profile S 摄像机。
 
   从 start.bat 双击进来，或者自己带参数跑：
 
@@ -9,7 +9,7 @@
       .\start.ps1 -RtspPort 8554           # 554 被占时换个端口（这一次覆盖配置文件）
       .\start.ps1 -NoOnvif                 # 只推流，不做 ONVIF 设备模拟
       .\start.ps1 -Extra '--fps','60'      # 任何原样透传给 exe 的参数
-      .\start.ps1 -Config "$env:ProgramData\Desk2ONVIF\config.json"
+      .\start.ps1 -Config "$env:ProgramData\MediaRelay\config.json"
                                            # 安装版：用安装器写的那份配置
 
   **端口和监听地址以配置文件为准。** `-RtspPort` / `-HttpPort` / `-LocalOnly`
@@ -31,14 +31,12 @@ param(
     # 原样透传给 exe 的额外参数，例如 -Extra '--fps','60'
     [string[]] $Extra = @(),
     # 绿色版模式：配置文件放在 exe 旁边，整个目录自包含、拷走就能用。
-    # 不给这个开关时（安装版）用程序自己的默认位置
-    # %APPDATA%\Desk2ONVIF\config.json —— 那是 Windows 上应用配置该在的地方，
+    # 不给这个开关时用程序自己的默认位置
+    # %APPDATA%\MediaRelay\config.json —— 那是 Windows 上应用配置该在的地方，
     # 而且装在 Program Files 之类的只读目录时，往 exe 旁边写是要管理员权限的。
     [switch] $Portable,
-    # 安装版：显式指定配置文件。给了它就不再走 -Portable / %APPDATA% 那两条
-    # 分支 —— 安装包把配置写在 %ProgramData%\Desk2ONVIF\config.json，端口、
-    # 监听地址和凭据都在里面，所以 start-installed.bat 走这条路。绿色版的
-    # start.bat 不传它，行为不变。
+    # 显式指定配置文件。给了它就不再走 -Portable / %APPDATA% 那两条分支。
+    # 适用于管理员指定了机器级配置路径的部署；便携 start.bat 不传它。
     [string] $Config,
     # 认不出来的参数也照收 —— 这样 `start.bat --fps 60` 能直接用，
     # 而不必逼人写成 -Extra '--fps','60'。这些同样原样透传给 exe。
@@ -70,12 +68,12 @@ try {
 # API 和 WS 就该能用）。所以从别的目录启动 exe 的话，界面会安静地不出现，
 # 命令照跑、推流照推 —— 只有"网页打不开"这一个症状。
 $root = $PSScriptRoot
-$exe  = Join-Path $root 'desk2onvif.exe'
+$exe  = Join-Path $root 'mediarelay.exe'
 $web  = Join-Path $root 'web\dist'
 
 if (-not (Test-Path -LiteralPath $exe)) {
     Write-Host "[x] 找不到 $exe" -ForegroundColor Red
-    Write-Host "    这个脚本必须和 desk2onvif.exe 放在同一个目录里。"
+    Write-Host "    这个脚本必须和 mediarelay.exe 放在同一个目录里。"
     exit 1
 }
 if (-not (Test-Path -LiteralPath $web)) {
@@ -108,8 +106,8 @@ if (-not (Test-Path -LiteralPath $web)) {
 #
 #   · 绿色版 / %APPDATA% 位置：启动器的语义就是"把服务起起来"，两个开关照旧
 #     无条件给（从 0.1.x 起就是这样，改了会让"双击启动却没网页"）。
-#   · 安装版（-Config）：**不给**，让配置文件里的 `web.enabled` / `rtsp.enabled`
-#     说了算。用户在网页上把 Web 关掉、存盘、再点 start-installed.bat，不该
+#   · 显式配置（-Config）：**不给**，让配置文件里的 `web.enabled` / `rtsp.enabled`
+#     说了算。用户在网页上把 Web 关掉、存盘、再重新启动，不该
 #     被启动器强行打开 —— 那正是 main.cpp 里反复说的"一个关不掉的开关"。
 #   · 显式传了 -RtspPort / -HttpPort 时，对应的开关一并给："我想用这个端口"
 #     本身就意味着"这一次要开"。
@@ -142,9 +140,9 @@ if ($Config) {
         Write-Host '[i] 绿色版模式：还没有 config.json，这次用内置默认值，保存时创建。'
     }
 } else {
-    # 无 -Config / -Portable：用它自己的默认值 %APPDATA%\Desk2ONVIF\config.json。
+    # 无 -Config / -Portable：用它自己的默认值 %APPDATA%\MediaRelay\config.json。
     # 这样升级、卸载、重装都不会把配置弄丢，也不要求安装目录可写。
-    $cfg = Join-Path $env:APPDATA 'Desk2ONVIF\config.json'
+    $cfg = Join-Path $env:APPDATA 'MediaRelay\config.json'
     if (-not (Test-Path -LiteralPath $cfg)) {
         Write-Host "[i] $cfg 还不存在，这次用内置默认值，保存时创建。"
     }
@@ -263,7 +261,7 @@ $shownOnvifUser = if ($onvifUserGiven) { $OnvifUser } elseif ($effOnvifUser) { $
 # Web 口令没有命令行覆盖（本脚本不传 --http-user/--http-password），所以 Web 那份看配置文件。
 
 Write-Host ''
-Write-Host '  Desk2ONVIF —— 桌面 → RTSP + ONVIF + Web 控制台' -ForegroundColor Cyan
+Write-Host '  Media Relay —— 桌面 → RTSP + ONVIF + Web 控制台' -ForegroundColor Cyan
 Write-Host ('  ' + ('-' * 58))
 Write-Host ("  主码流      rtsp://${hostForUrl}:${effRtspPort}/live")
 if ($subPath) {

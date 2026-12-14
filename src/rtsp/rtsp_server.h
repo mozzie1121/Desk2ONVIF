@@ -131,7 +131,7 @@ struct RtspOptions {
   std::string password;
   /// Digest 挑战里的 realm。与 ONVIF SOAP 那侧用同一个字符串，NVR 的凭据
   /// 缓存按 realm 归类，两边不一致时它可能把同一个口令当成两份凭据。
-  std::string realm = "Desk2ONVIF";
+  std::string realm = "MediaRelay";
 };
 
 class RtspServer {

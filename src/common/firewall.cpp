@@ -12,7 +12,7 @@ namespace d2o {
 
 namespace {
 
-std::string const kPrefix = "Desk2ONVIF-";
+std::string const kPrefix = "MediaRelay-";
 
 /// UTF-8 → 宽字符。text.h 里只有反方向（DXGI 给的是宽字符，往里收），
 /// 这里要往外传命令行，所以就地补一个。

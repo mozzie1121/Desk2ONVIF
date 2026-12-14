@@ -1,6 +1,6 @@
 @echo off
 REM =====================================================================
-REM  Desk2ONVIF launcher (default: RTSP 554 + Web 8080 + ONVIF on)
+REM  Media Relay launcher (default: RTSP 554 + Web 8080 + ONVIF on)
 REM
 REM  This file is deliberately ASCII-only. A .bat whose text is UTF-8
 REM  (with or without a BOM) gets mis-parsed by cmd.exe under the usual
@@ -14,10 +14,8 @@ REM      start.bat --fps 60
 REM =====================================================================
 chcp 65001 >nul
 REM  -Portable: config.json lives next to the exe. This is the portable zip's
-REM  entry point. A normal install (including console mode) uses
-REM  start-installed.bat instead, which passes
-REM  -Config "%ProgramData%\Desk2ONVIF\config.json" -- the installer no
-REM  longer writes config.json into {app}.
+REM  entry point. Service deployments register the executable directly and
+REM  pass their chosen configuration path to --service install.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start.ps1" -Portable %*
 echo.
 pause

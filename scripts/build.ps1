@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  配置并构建 Desk2ONVIF（自动处理 MSYS2 的 PATH 问题）。
+  配置并构建 Media Relay（自动处理 MSYS2 的 PATH 问题）。
 
 .DESCRIPTION
   这个脚本存在的唯一理由是 PATH。
@@ -23,7 +23,7 @@
   .\scripts\build.ps1 -Clean
   .\scripts\build.ps1 -BuildDir build-debug -BuildType Debug
   .\scripts\build.ps1 -Reconfigure
-  .\scripts\build.ps1 -StopRunning    # 有 desk2onvif 在跑，占着 exe，先结束它
+  .\scripts\build.ps1 -StopRunning    # 有 mediarelay 在跑，占着 exe，先结束它
 #>
 [CmdletBinding()]
 param(
@@ -85,8 +85,8 @@ if ($Reconfigure -and (Test-Path (Join-Path $bd 'CMakeCache.txt'))) {
   Remove-Item (Join-Path $bd 'CMakeCache.txt') -Force
 }
 
-# 正在跑的 desk2onvif 占着它自己的 exe，链接到最后一刻才会失败，而 ld 只说：
-#   cannot open output file bin\desk2onvif.exe: Permission denied
+# 正在跑的 mediarelay 占着它自己的 exe，链接到最后一刻才会失败，而 ld 只说：
+#   cannot open output file bin\mediarelay.exe: Permission denied
 #   collect2.exe: error: ld returned 1 exit status
 # 唯一常见的原因 —— 有个 desk2onvif 还在跑 —— 这两句里一个字都没有。
 # 所以链接之前先探一次这个文件能不能独占写，探到了就把话说全。
@@ -104,9 +104,9 @@ function Test-Locked([string]$Path) {
   }
 }
 
-$exe = Join-Path $bd 'bin\desk2onvif.exe'
+$exe = Join-Path $bd 'bin\mediarelay.exe'
 if (-not $Target -and (Test-Locked $exe)) {
-  $procs = @(Get-Process -Name 'desk2onvif' -ErrorAction SilentlyContinue)
+  $procs = @(Get-Process -Name 'mediarelay' -ErrorAction SilentlyContinue)
   $who = if ($procs.Count -gt 0) {
     ($procs | ForEach-Object { "PID $($_.Id)" }) -join '、'
   } else {
@@ -134,7 +134,7 @@ $exe 被占用：$who
     Start-Sleep -Milliseconds 250
   }
   if (-not $freed) {
-    throw "$exe 在结束进程 10 秒后仍然打不开。除了 desk2onvif，也可能是杀毒软件在扫它 —— 稍等片刻重跑。"
+    throw "$exe 在结束进程 10 秒后仍然打不开。除了 mediarelay，也可能是杀毒软件在扫它 —— 稍等片刻重跑。"
   }
 }
 
@@ -176,7 +176,7 @@ if ($LASTEXITCODE -ne 0) {
   #
   # 只在"这次构建真的会产出这个 exe"时才把锁当成原因：编 desk2onvif_core 之类
   # 别的目标失败时，exe 恰好被占用只是个巧合，说成原因就把人带偏了。
-  $buildsExe = (-not $Target) -or ($Target -eq 'desk2onvif')
+  $buildsExe = (-not $Target) -or ($Target -eq 'mediarelay')
   if ($buildsExe -and (Test-Locked $exe)) {
     throw @"
 编译失败，而且 $exe 现在是打不开的 —— 原因多半就是这个，不是源码问题。

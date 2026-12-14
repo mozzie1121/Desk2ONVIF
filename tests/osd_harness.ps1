@@ -65,7 +65,7 @@ param(
   [int]   $Seconds = 6,
   [string]$Dark    = '20,20,24',
   [string]$Light   = '240,240,236',
-  [string]$Exe     = 'build\bin\desk2onvif.exe',
+  [string]$Exe     = 'build\bin\mediarelay.exe',
   [string]$Items   = ''
 )
 

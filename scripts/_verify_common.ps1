@@ -227,7 +227,7 @@ function Wait-PortFree {
 }
 
 function Stop-Desk2Onvif {
-    Get-Process -Name 'desk2onvif' -ErrorAction SilentlyContinue | ForEach-Object {
+    Get-Process -Name 'mediarelay' -ErrorAction SilentlyContinue | ForEach-Object {
         try { $_.Kill(); $null = $_.WaitForExit(15000) } catch {}
     }
 }

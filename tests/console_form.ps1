@@ -38,12 +38,12 @@ $root = Split-Path -Parent $PSScriptRoot
 $out  = Join-Path $root 'out\console-form'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 
-$exe     = Join-Path $root 'build\bin\desk2onvif.exe'
+$exe     = Join-Path $root 'build\bin\mediarelay.exe'
 $ffprobe = Join-Path $root 'third_party\ffmpeg\bin\ffprobe.exe'
 $helper  = Join-Path $PSScriptRoot 'send_ctrlc.ps1'
 
 $cfgPath = Join-Path $out 'cfg.json'
-$logPath = Join-Path $out 'desk2onvif.log'
+$logPath = Join-Path $out 'mediarelay.log'
 $mp4A    = Join-Path $out 'parentwatch.mp4'
 $mp4B    = Join-Path $out 'ctrlc.mp4'
 $mp4C    = Join-Path $out 'handoff.mp4'
@@ -137,7 +137,7 @@ function Wait-Http([string]$Url, [int]$TimeoutMs) {
 # 一份服务形态在跑，那不该被这个测试顺手杀掉。
 function Stop-OurExe {
     $killed = @()
-    foreach ($p in @(Get-Process -Name desk2onvif -ErrorAction SilentlyContinue)) {
+    foreach ($p in @(Get-Process -Name mediarelay -ErrorAction SilentlyContinue)) {
         $path = $null
         try { $path = $p.Path } catch { }
         if ($path -eq $exe) {

@@ -71,7 +71,7 @@ $utf8 = New-Object Text.UTF8Encoding $false
 $root = Split-Path -Parent $PSScriptRoot
 $out  = Join-Path $root 'out\dxgi-recovery'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
-$exe     = Join-Path $root 'build\bin\desk2onvif.exe'
+$exe     = Join-Path $root 'build\bin\mediarelay.exe'
 $ffprobe = Join-Path $root 'third_party\ffmpeg\bin\ffprobe.exe'
 $ffmpeg  = Join-Path $root 'third_party\ffmpeg\bin\ffmpeg.exe'
 
@@ -281,7 +281,7 @@ foreach ($s in $Stages) {
     }
 }
 
-Check (@(Get-Process -Name 'desk2onvif' -ErrorAction SilentlyContinue).Count -eq 0) `
+Check (@(Get-Process -Name 'mediarelay' -ErrorAction SilentlyContinue).Count -eq 0) `
       '没有正在运行的 desk2onvif'
 
 # 这几个工具在**改任何东西之前**就要确认在。放到用的时候再发现"文件不存在"，
@@ -328,7 +328,7 @@ trap {
     Write-Host ''
     Write-Host "未预料的错误：$_" -ForegroundColor Red
     Restore-Display
-    Get-Process -Name 'desk2onvif' -ErrorAction SilentlyContinue | ForEach-Object {
+    Get-Process -Name 'mediarelay' -ErrorAction SilentlyContinue | ForEach-Object {
         try { $_.Kill(); $null = $_.WaitForExit(15000) } catch {}
     }
     exit 1

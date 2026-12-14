@@ -1996,7 +1996,7 @@ bool WebServer::start(WebOptions const& opt, std::string& err) {
   uvcpp_web_app& a = *d.app;
   a.set_host(opt.host)
       .set_port(opt.port)
-      .set_server_header("Desk2ONVIF")
+      .set_server_header("MediaRelay")
       // 访问日志默认关：NVR 会周期性地刷 SOAP，一秒几行会把我们自己的
       // 状态行冲出屏幕。要排查时用 --verbose 打开。
       .set_access_log(Log::level() <= LogLevel::Debug)
@@ -2006,7 +2006,7 @@ bool WebServer::start(WebOptions const& opt, std::string& err) {
   // 单循环。理由见头文件 —— 多循环下"从别的线程推给所有 WS 客户端"
   // 没有正确实现（拿不到会话属于哪条循环）。
   if (a.loop_count() != 1) {
-    D2O_WARN("webapp 的循环数是 %d，Desk2ONVIF 只支持 1（理由见 web_server.h）。"
+    D2O_WARN("webapp 的循环数是 %d，Media Relay 只支持 1（理由见 web_server.h）。"
              "已按 1 条循环继续。",
              a.loop_count());
   }

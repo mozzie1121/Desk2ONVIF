@@ -86,7 +86,7 @@ const outDir = path.join(ROOT, 'out', 'browser');
 fs.mkdirSync(outDir, { recursive: true });
 
 async function startBackend() {
-  const exe = path.join(ROOT, 'build', 'bin', 'desk2onvif.exe');
+  const exe = path.join(ROOT, 'build', 'bin', 'mediarelay.exe');
   if (!fs.existsSync(exe)) throw new Error(`没有 ${exe}，先跑 scripts\\build.ps1`);
   const webRoot = path.join(ROOT, 'web', 'dist');
   // 用临时配置：绝不动用户 %APPDATA% 里那份，也不动仓库里可能存在的 config.json。
