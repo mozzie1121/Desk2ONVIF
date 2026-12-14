@@ -3,18 +3,17 @@ name: Media Relay · Windows 构建与发布
 # 这条流水线做的事，就是本机 scripts\ 下那三条命令按同一顺序再跑一遍：
 #
 #   fetch_ffmpeg.ps1 / build_live555.ps1 / fetch_uvcpp.ps1   ← 供给依赖
-#   package.ps1 -NoBump                                      ← 构建 + 生成便携包
-#   verify_portable.ps1                                      ← 验收
+#   package.ps1 -NoBump -Zip                                 ← 构建 + 出两个交付物
+#   verify_installer.ps1 / verify_portable.ps1               ← 验收
 #
 # **不重新发明任何一步。** 依赖供给和打包的逻辑只存在于 scripts\ 里，这里只负责
-# 摆好它们要求的环境（MSYS2 在 C:\msys64、7-Zip、Node）并把参数
+# 摆好它们要求的环境（MSYS2 在 C:\msys64、Inno Setup、7-Zip、Node）并把参数
 # 传对。往工作流里抄一份构建逻辑，等于让"本机验过的那套"和"发出去的那套"
 # 变成两份会各自漂移的东西 —— 而这个项目所有的验收脚本都建立在它们同一份上。
 #
 # 触发：
-#   · push 分支或 PR     → 构建 + 打包 + 验收，产物留在 Actions Artifacts
-#   · push tag v*        → 构建 + 打包 + 验收并创建 Release
-#   · workflow_dispatch  → 手动运行同一套流水线
+#   · push tag v*        → 构建 + 打包 + 验收 + 建 Release（附件是安装包和绿色版）
+#   · workflow_dispatch  → 只构建 + 打包 + 验收，产物留在 Actions 的 Artifacts 里
 
 on:
   push:
@@ -24,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       skip_verify:
-        description: '跳过便携包验收（只在确认它与 runner 环境无关地坏掉时用）'
+        description: '跳过两个验收脚本（只在确认它们与 runner 环境无关地坏掉时用）'
         type: boolean
         default: false
       uvcpp_ref:
@@ -39,7 +38,7 @@ permissions:
 env:
   # libuvcpp 的 ref —— 取**最新的正式 release tag**，不是 master。
   #
-  # 这一条不是"求稳"，是功能上的硬要求：Desk2ONVIF 的 ONVIF 层调的是
+  # 这一条不是"求稳"，是功能上的硬要求：Media Relay 的 ONVIF 层调的是
   # `uvcpp_soap_*` / `uvcpp_wsdl_*`，而 Windows 动态库下**一个 SOAP 符号都不导出**
   # 那个 bug 历史上是先修在 release 分支上、再合进 tag 的：
   #
@@ -47,7 +46,7 @@ env:
   #   当时的 master (c8950ae)                          → **不含**
   #
   # 所以钉 master 会编出一个 import 表里没有 uvcpp_soap_* 的 DLL，症状是
-  # Desk2ONVIF 链接期一串 `undefined reference to 'uvcpp_soap_...'`，而报错指向
+  # Media Relay 链接期一串 `undefined reference to 'uvcpp_soap_...'`，而报错指向
   # 我们自己的 .cpp —— 看起来像我们漏了实现，实际是上游 DLL 没导出。
   # 验证方法：
   #   objdump -p libuvcpp.dll | grep -c uvcpp_soap
@@ -88,7 +87,7 @@ jobs:
         id: ver
         run: |
           # 必须 -Raw 整份读进来再匹配：Select-String 是**逐行**的，而
-          # `project(MediaRelay` 和 `VERSION 0.3.4` 分在两行上 —— 逐行匹配永远
+          # `project(MediaRelay` 和 `VERSION 0.1.9` 分在两行上 —— 逐行匹配永远
           # 命中不了，症状是"CMakeLists.txt 里没找到 project(...)"这条假报错。
           $t = Get-Content CMakeLists.txt -Raw
           $m = [regex]::Match($t,
@@ -161,6 +160,20 @@ jobs:
             mingw-w64-x86_64-ninja
             mingw-w64-x86_64-openssl
 
+      # Inno Setup：package.ps1 会去三个常规位置找 ISCC.exe，找不到就 throw。
+      # runner 镜像上是预装的，但那是镜像的事、不是承诺，所以这里补一道。
+      - name: 准备 Inno Setup 6
+        run: |
+          $c = @(
+            (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'),
+            (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
+            (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe')
+          ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if ($c) { Write-Host "已有：$c"; exit 0 }
+          Write-Host 'runner 上没有 Inno Setup，用 choco 装…'
+          choco install innosetup --no-progress -y
+          if ($LASTEXITCODE -ne 0) { throw "choco 装 Inno Setup 失败，退出码 $LASTEXITCODE" }
+
       # 7-Zip：fetch_ffmpeg.ps1 要解 gyan.dev 那个 .7z，只认这两个位置
       # （它自己不做 PATH 查找）。runner 镜像自带，但同上 —— 补一道。
       # 注意这不是 package.ps1 的需求：绿色版 zip 走的是 PowerShell 内置的
@@ -217,7 +230,7 @@ jobs:
           # SOAP 导出符号的存在性。上面那段注释解释了这个 bug 和它为什么先修在
           # release 分支上 —— 但**注释拦不住**"某天把 ref 拨回 master"。
           # 头文件里补 UVCPP_API 是修复的**一半**，另一半在构建产物里，只有这里
-          # 能在花十五分钟编译之前就问一句。少了这一句，症状会推迟到 Desk2ONVIF
+          # 能在花十五分钟编译之前就问一句。少了这一句，症状会推迟到 Media Relay
           # 自己的链接期，并且指向我们的源码。
           $soapHdr = Join-Path $dst 'src\wsdl\uvcpp_soap_service.h'
           if ((Test-Path $soapHdr) -and
@@ -227,7 +240,7 @@ jobs:
             # 恰好落在块的缩进上，太脆。拼接没有这个约束。
             throw ("libuvcpp @ $ref 的 src\wsdl\uvcpp_soap_service.h 里没有 UVCPP_API —— " +
                    "这个 ref 不含「Windows 动态库下 SOAP 符号不导出」那个修复，" +
-                   "编出来的 DLL import 表里不会有 uvcpp_soap_*，Desk2ONVIF 必然链接失败。" +
+                   "编出来的 DLL import 表里不会有 uvcpp_soap_*，Media Relay 必然链接失败。" +
                    "用 release tag（v1.6.2 及以后），别用 master。")
           }
           Write-Host "libuvcpp @ $sha"
@@ -249,7 +262,7 @@ jobs:
       #      ci-mingw64.yml 证明可行：它也是裸 `cmake -S . -B` 走 FetchContent。
       #   ② 加上 `-DCMAKE_DISABLE_FIND_PACKAGE_ZLIB=ON`。
       # 这三处尤其不能动：
-      #   · UVCPP_BUILD_SHARED=ON / BUILD_SHARED_LIBS=ON —— Desk2ONVIF 的
+      #   · UVCPP_BUILD_SHARED=ON / BUILD_SHARED_LIBS=ON —— Media Relay 的
       #     fetch_uvcpp.ps1 要 libuvcpp.dll 和 libllhttp.dll，而官方 CI 用的
       #     BUILD_SHARED_LIBS=OFF 会让 llhttp 变成 .a，那个文件根本不存在。
       #   · UVCPP_ENABLE_WSDL=ON —— 全项目的理由：预编译包里 SOAP 恒为 0。
@@ -345,22 +358,27 @@ jobs:
       # 对这种情况有"降到 2 路重试一次"的兜底，所以这个值不是硬要求。
       - name: 构建 + 打包
         run: |
-          .\scripts\package.ps1 -NoBump -Jobs 4
+          .\scripts\package.ps1 -NoBump -Zip `
+            -AppUrl 'https://github.com/mozzie1121/Desk2ONVIF' -Jobs 4
 
           $v = '${{ steps.ver.outputs.version }}'
-          foreach ($f in @("release\MediaRelay-$v-win64.zip")) {
+          foreach ($f in @("release\MediaRelay_Setup_$v.exe", "release\MediaRelay-$v-win64.zip")) {
             if (-not (Test-Path -LiteralPath $f)) { throw "打包跑完了，但没有 $f" }
             Write-Host ("{0}  {1:N1} MB" -f $f, ((Get-Item -LiteralPath $f).Length / 1MB))
           }
 
       # --- 验收 --------------------------------------------------------------
       #
-      # 便携包要真跑起来再验，所以它在 runner 上**能不能过**
+      # 两个脚本都要真装一遍 / 真跑起来再验，所以它们在 runner 上**能不能过**
       # 取决于 runner 有没有可用的显示设备（DXGI 桌面复制）。这一条本机验不了，
       # 只能靠这条流水线自己回答。真跑不通时用 workflow_dispatch 的
       # skip_verify 先绕开，但别把它当成"验收不重要"——它是这个项目唯一
       # 能回答"发出去的包到底能不能用"的东西。
-      - name: 验收 · 便携包
+      - name: 验收 · 安装包
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.skip_verify }}
+        run: .\scripts\verify_installer.ps1
+
+      - name: 验收 · 绿色版
         if: ${{ github.event_name != 'workflow_dispatch' || !inputs.skip_verify }}
         run: .\scripts\verify_portable.ps1
 
@@ -374,6 +392,7 @@ jobs:
         with:
           name: MediaRelay-${{ steps.ver.outputs.version }}-win64
           path: |
+            release/MediaRelay_Setup_*.exe
             release/MediaRelay-*-win64.zip
           if-no-files-found: warn
 
@@ -383,17 +402,36 @@ jobs:
         with:
           name: Media Relay ${{ steps.ver.outputs.version }}
           files: |
+            release/MediaRelay_Setup_${{ steps.ver.outputs.version }}.exe
             release/MediaRelay-${{ steps.ver.outputs.version }}-win64.zip
           body: |
-            **Media Relay ${{ steps.ver.outputs.version }}** 是把本机桌面或摄像头
-            画面通过 RTSP / ONVIF 提供给 NVR 的 Windows 程序。
+            把 Windows 桌面变成一台标准 **ONVIF Profile S** 网络摄像机。
 
-            附件是便携 zip：解压后运行 `start.bat`，或按包内 README 使用
-            `mediarelay.exe --service install` 注册服务。发行包不包含安装向导、
-            卸载程序、桌面快捷方式或开始菜单项。
+            | 文件 | 说明 |
+            |---|---|
+            | `MediaRelay_Setup_${{ steps.ver.outputs.version }}.exe` | 安装包。简体中文向导，**需要管理员权限（UAC）**，默认装到 `C:\Program Files\MediaRelay` 并注册为开机自启的 Windows 服务 |
+            | `MediaRelay-${{ steps.ver.outputs.version }}-win64.zip` | 绿色版。解压即用，整个目录拷走就能换机器，**不需要管理员权限** |
 
-            进程名是 `mediarelay.exe`，服务名为 `MediaRelayService`。程序仅在
-            用户进入交互桌面会话后采集；未登录或锁屏时等待，不采集。
+            默认装成服务后，桌面/开始菜单里的快捷方式直接打开 `http://127.0.0.1:8080`
+            控制台；服务会在登录用户的会话里拉起采集进程（DXGI 需要交互桌面，未登录
+            时等待登录，不采集）。安装时取消“安装为 Windows 服务”则退化成控制台形态。
+            配置在 `C:\ProgramData\MediaRelay\config.json`。
 
-            源码使用 MIT；附件中的二进制因链接带 x264 的 FFmpeg 构建而按
-            GPL-3.0-or-later 分发。分发二进制时请履行对应源码提供义务。
+            装完浏览器打开 `http://127.0.0.1:8080` 就是控制台；NVR 那边添加 IP 通道时
+            应该能自动发现它。**首次运行记得放行防火墙**（包里带了 `firewall-allow.bat`）。
+
+            ## ⚠️ 许可证：这里的二进制是 GPL-3.0-or-later，不是 MIT
+
+            **源码是 MIT，但附件里的可执行文件是 GPL-3.0-or-later。** 不是写错了 ——
+            程序链接了带 `--enable-libx264` 的 FFmpeg 构建，而 x264 是
+            GPL-2.0-or-later，链接进二进制即成为 GPL 下的组合作品。所以：
+
+            - 读 / 改 / 复用**源码** → MIT，署名即可
+            - 分发**由它构建出的可执行文件** → 受 GPL-3.0 约束，需提供对应源码
+
+            想要纯 MIT 的二进制，得换 LGPL 版 FFmpeg 并去掉 x264。详见
+            [README 的许可证一节](https://github.com/mozzie1121/Desk2ONVIF#许可证)。
+
+            仅支持 **Windows 10/11 x64**；Linux / macOS 暂不支持（架构上是分层的，
+            `capture/` 是唯一强绑定 Windows 的部分）。用法与从源码构建见
+            [README](https://github.com/mozzie1121/Desk2ONVIF#readme)。

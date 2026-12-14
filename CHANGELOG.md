@@ -8,23 +8,24 @@
 > 所以不在这里编造条目。需要考古的话，`docs/ENGINEERING.md` 里按「轮次」
 > 记了那几轮各做了什么。
 
-## [Unreleased] — Media Relay 中性化与无安装器发行
+## [Unreleased] — Media Relay 中性化与安装器恢复
 
 - 主程序目标及产物改为 `mediarelay.exe`；PE 的 ProductName、FileDescription、
   InternalName、OriginalFilename 与 EXE 图标同步改为 Media Relay 中性身份。
 - Windows 服务改为 `MediaRelayService` / `Media Relay Service` /
   `Media Streaming Service`；配置、日志、互斥体、防火墙规则前缀和 Web 标题改为
   Media Relay 命名空间。
-- 删除 Inno Setup 工程、语言文件、安装版启动器与卸载等待脚本。打包脚本只生成
-  `MediaRelay-<版本>-win64.zip`，并拒绝发布包含 Setup、unins、LNK 或 URL
-  快捷方式的包。
-- 服务仍由程序自带命令行管理；发行包说明改为便携运行和无界面服务注册流程。
+- 恢复并中性化 Inno Setup 安装程序：产品名为 Media Relay，主程序为
+  `mediarelay.exe`，安装/配置/卸载指向 `MediaRelayService`。向导负责端口、监听
+  范围、管理凭据，默认安装服务；保留开始菜单、可选桌面入口和标准卸载界面。
+- 打包脚本恢复生成 `MediaRelay_Setup_<版本>.exe` 和便携 zip，Actions 同时执行
+  安装器与便携包验收。
 - 新增 `deploy-service.ps1`：管理员可一次完成文件复制、配置目录受限 ACL、
   安全口令录入、Web/RTSP/ONVIF 完整初始化、服务注册/更新和协议探测；脚本默认
   不添加防火墙规则。
 - 新增 `deploy-service.bat`：双击自动请求管理员权限并调用部署脚本，结束后保留窗口。
-- GitHub Actions 对分支、PR、手动运行和标签构建便携包、校验 EXE 元数据并执行
-  便携包验收；标签构建只上传便携 zip。
+- GitHub Actions 对分支、PR、手动运行和标签构建安装器与便携包、校验 EXE
+  元数据并执行两套验收；标签构建上传两个交付物。
 
 ## [0.3.4] — 2026-12-07
 

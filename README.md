@@ -9,10 +9,10 @@ v0.3.4 修改。当前发行形态的重点是：
 - 可执行文件统一命名为 `mediarelay.exe`，不再在进程名中体现原项目或业务字段。
 - Windows 服务内部名为 `MediaRelayService`，显示名为 `Media Relay Service`，
   描述为 `Media Streaming Service`。
-- 只发布便携压缩包 `MediaRelay-<版本>-win64.zip`，不生成安装向导、卸载程序、
-  桌面快捷方式或开始菜单项。
-- 保留 `--service install/uninstall/start/stop/status`，由管理员通过命令行管理
-  可选的开机自启服务。
+- 发布简体中文 Inno 安装程序 `MediaRelay_Setup_<版本>.exe`，带配置向导、服务
+  安装、开始菜单入口和标准卸载程序；同时保留便携压缩包。
+- 安装器默认注册 `MediaRelayService`，卸载时先停止并注销服务，再清理程序；
+  交互式卸载可选择保留配置。
 - 使用独立的中性图标和 EXE 版本信息；发布者信息和数字签名应继续反映真实组织。
 
 ## 主要能力
@@ -27,7 +27,11 @@ v0.3.4 修改。当前发行形态的重点是：
 
 ## 运行
 
-从 GitHub Actions 的 Artifacts 或 Release 获取
+推荐从 GitHub Actions 的 Artifacts 或 Release 获取
+`MediaRelay_Setup_<版本>.exe`，双击后按向导选择端口、监听范围和管理员口令。
+安装器默认注册并启动完整服务，不需要再运行部署脚本。
+
+便携运行则获取
 `MediaRelay-<版本>-win64.zip`，解压后进入带版本号的顶层目录。
 
 前台便携运行：
@@ -46,9 +50,10 @@ v0.3.4 修改。当前发行形态的重点是：
 `admin/admin`。需要 NVR 在局域网访问时，使用包内的 `firewall-print.bat` 查看
 规则，或以管理员身份运行 `firewall-allow.bat`。
 
-## 服务模式
+## 脚本部署与手动服务模式
 
-推荐以管理员身份打开 64 位 PowerShell，进入便携包目录后运行：
+安装器已经完成部署；以下方式用于便携包或自定义自动化。以管理员身份打开
+64 位 PowerShell，进入便携包目录后运行：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy-service.ps1
