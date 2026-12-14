@@ -31,9 +31,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy-service.ps1
 
 脚本会把当前目录复制到 `C:\Program Files\MediaRelay`，把配置目录设为
 `C:\ProgramData\MediaRelay`，只给 SYSTEM、管理员和当前登录账户相应权限，然后
-注册并启动服务。重复运行脚本可更新同目录中的程序；旧服务指向其他目录时脚本会
-停止并提示先清理，避免产生两个自启动服务。可用 `-InstallDir`、`-ConfigDir`、
-`-CaptureUser` 和 `-NoStart` 调整默认行为。
+安全录入 Web / ONVIF 管理口令并写入一份 Web、RTSP、ONVIF 全部启用的配置，最后
+注册并启动服务。启动后脚本会实际探测 Web 首页、ONVIF
+`GetSystemDateAndTime` 和 RTSP `OPTIONS`，不是只检查服务状态。
+
+重复运行脚本可更新同目录中的程序；旧服务指向其他目录时脚本会停止并提示先清理，
+避免产生两个自启动服务。已有配置会先备份为 `config.json.bak-deploy`，其中自定义
+端口、账号和强口令会保留。可用 `-InstallDir`、`-ConfigDir`、`-CaptureUser`、
+`-HttpHost`、`-HttpPort`、`-RtspPort` 和 `-NoStart` 调整默认行为。
 
 也可以直接手动注册：
 
@@ -63,8 +68,8 @@ LocalSystem 注册，并在当前登录用户的桌面会话中启动 `mediarela
 
 - 命令行运行默认配置在 `%APPDATA%\MediaRelay\config.json`，便携启动在 EXE
   同目录，服务模式使用 `--config` 指定的路径。
-- 出厂 Web / ONVIF 用户名为 `admin`，口令也是公开的 `admin`。首次部署后立即在
-  Web 控制台修改；不要把带默认口令的控制台暴露到不受信任网络。
+- 便携直接启动的出厂 Web / ONVIF 口令仍是公开的 `admin/admin`。部署脚本的
+  首次运行会要求设置至少 8 位的非默认口令，并同时写入 Web 与 ONVIF 配置。
 - 服务配置文件必须位于服务账户和交互用户均可访问的路径。若服务无法保存网页
   上的配置，先检查该目录的 NTFS 权限。
 - 日志与配置位于同一目录：主日志是 `mediarelay.log`，服务看门狗日志是

@@ -55,8 +55,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy-service.ps1
 ```
 
 脚本会复制到 `C:\Program Files\MediaRelay`、设置 `C:\ProgramData\MediaRelay`
-的受限目录权限、注册并启动服务。可通过 `-InstallDir`、`-ConfigDir`、
-`-CaptureUser` 和 `-NoStart` 调整默认值；重复执行可更新同一安装目录。
+的受限目录权限，安全录入管理口令，写入一份 Web、RTSP、ONVIF 全部启用的配置，
+再注册并启动服务。成功后还会实际探测 Web、ONVIF 和 RTSP。可通过
+`-InstallDir`、`-ConfigDir`、`-CaptureUser`、`-HttpHost`、`-HttpPort`、
+`-RtspPort` 和 `-NoStart` 调整默认值；重复执行可更新同一安装目录。
 
 也可以进入程序目录后手动注册：
 
