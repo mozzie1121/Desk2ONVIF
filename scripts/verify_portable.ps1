@@ -89,7 +89,7 @@ Write-Host ("  共 $($files.Count) 个文件，$mb MB")
 # --- [2] 布局 ---------------------------------------------------------
 Section "[2] 布局"
 foreach ($f in @('mediarelay.exe', 'start.bat', 'start.ps1', 'start-local.bat',
-                 'deploy-service.ps1',
+                 'deploy-service.bat', 'deploy-service.ps1',
                  'list-displays.bat', 'selfcheck.bat', 'firewall-allow.bat',
                  'firewall-print.bat', 'LICENSE', 'THIRD-PARTY.md',
                  'README.md', 'mediarelay.ico')) {

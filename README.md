@@ -54,6 +54,9 @@ v0.3.4 修改。当前发行形态的重点是：
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy-service.ps1
 ```
 
+或者直接双击包内的 `deploy-service.bat`。它会自动请求管理员权限、执行同一脚本，
+并保留结果窗口。需要自定义安装路径、端口或账号时，仍使用 PowerShell 命令传参。
+
 脚本会复制到 `C:\Program Files\MediaRelay`、设置 `C:\ProgramData\MediaRelay`
 的受限目录权限，安全录入管理口令，写入一份 Web、RTSP、ONVIF 全部启用的配置，
 再注册并启动服务。成功后还会实际探测 Web、ONVIF 和 RTSP。可通过

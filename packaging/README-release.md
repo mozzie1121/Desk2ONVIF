@@ -29,6 +29,10 @@ Media Relay 把本机桌面或摄像头画面编码为 H.264，通过 RTSP 和 O
 powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy-service.ps1
 ```
 
+也可以直接双击包内的 `deploy-service.bat`。它会自动请求管理员权限，调用同一个
+部署脚本，并在结束或失败时保留窗口供查看。批处理使用默认安装参数；要指定目录、
+端口或账号时，使用上面的 PowerShell 命令传参。
+
 脚本会把当前目录复制到 `C:\Program Files\MediaRelay`，把配置目录设为
 `C:\ProgramData\MediaRelay`，只给 SYSTEM、管理员和当前登录账户相应权限，然后
 安全录入 Web / ONVIF 管理口令并写入一份 Web、RTSP、ONVIF 全部启用的配置，最后
@@ -84,6 +88,7 @@ LocalSystem 注册，并在当前登录用户的桌面会话中启动 `mediarela
 | `start.bat` / `start.ps1` | 便携前台启动 |
 | `start-local.bat` | 仅本机 Web 的前台启动 |
 | `deploy-service.ps1` | 管理员部署/更新服务，设置目录权限并校验注册结果 |
+| `deploy-service.bat` | 一键请求管理员权限并调用部署脚本 |
 | `service-start.bat` / `service-stop.bat` / `service-status.bat` | 服务状态辅助入口 |
 | `firewall-allow.bat` / `firewall-print.bat` | 打印或添加 RTSP、Web、WS-Discovery 防火墙规则 |
 | `list-displays.bat` / `selfcheck.bat` | 查看可采集显示器 / 运行依赖自检 |
