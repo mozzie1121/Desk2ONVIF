@@ -23,8 +23,19 @@ Media Relay 把本机桌面或摄像头画面编码为 H.264，通过 RTSP 和 O
 
 ## 作为服务运行
 
-先在以管理员身份打开的终端进入程序目录。选择一个服务与登录用户都能访问的
-配置文件路径：
+推荐用以管理员身份打开的 64 位 PowerShell 运行包内脚本：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy-service.ps1
+```
+
+脚本会把当前目录复制到 `C:\Program Files\MediaRelay`，把配置目录设为
+`C:\ProgramData\MediaRelay`，只给 SYSTEM、管理员和当前登录账户相应权限，然后
+注册并启动服务。重复运行脚本可更新同目录中的程序；旧服务指向其他目录时脚本会
+停止并提示先清理，避免产生两个自启动服务。可用 `-InstallDir`、`-ConfigDir`、
+`-CaptureUser` 和 `-NoStart` 调整默认行为。
+
+也可以直接手动注册：
 
 ```powershell
 $cfg = "$env:ProgramData\MediaRelay\config.json"
@@ -67,6 +78,7 @@ LocalSystem 注册，并在当前登录用户的桌面会话中启动 `mediarela
 | `web\dist\` | 内嵌式 Web 控制台静态文件，必须与 EXE 保持相对位置 |
 | `start.bat` / `start.ps1` | 便携前台启动 |
 | `start-local.bat` | 仅本机 Web 的前台启动 |
+| `deploy-service.ps1` | 管理员部署/更新服务，设置目录权限并校验注册结果 |
 | `service-start.bat` / `service-stop.bat` / `service-status.bat` | 服务状态辅助入口 |
 | `firewall-allow.bat` / `firewall-print.bat` | 打印或添加 RTSP、Web、WS-Discovery 防火墙规则 |
 | `list-displays.bat` / `selfcheck.bat` | 查看可采集显示器 / 运行依赖自检 |

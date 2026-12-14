@@ -48,7 +48,17 @@ v0.3.4 修改。当前发行形态的重点是：
 
 ## 服务模式
 
-在管理员终端进入程序目录，并使用绝对配置路径：
+推荐以管理员身份打开 64 位 PowerShell，进入便携包目录后运行：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy-service.ps1
+```
+
+脚本会复制到 `C:\Program Files\MediaRelay`、设置 `C:\ProgramData\MediaRelay`
+的受限目录权限、注册并启动服务。可通过 `-InstallDir`、`-ConfigDir`、
+`-CaptureUser` 和 `-NoStart` 调整默认值；重复执行可更新同一安装目录。
+
+也可以进入程序目录后手动注册：
 
 ```powershell
 $cfg = "$env:ProgramData\MediaRelay\config.json"
